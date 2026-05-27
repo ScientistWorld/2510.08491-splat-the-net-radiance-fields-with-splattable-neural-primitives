@@ -3,4 +3,4 @@ action: submit
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "CPU post-hoc run of evaluate_train.sh and evaluate_test.sh against discovered checkpoints; populate split scores."
+notes: "Rerun split scoring after train evaluator canonicalizes duplicate checkpoint artifacts; regenerate clean train/test score metadata."

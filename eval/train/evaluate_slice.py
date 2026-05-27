@@ -91,6 +91,38 @@ def reference_metrics(path: Path) -> dict[str, set[str]]:
     }
 
 
+def select_inputs(loaded: list[tuple[Path, dict]]) -> list[tuple[Path, dict]]:
+    payloads_by_key: dict[tuple[str, str], list[tuple[Path, dict]]] = {}
+    for path, payload in loaded:
+        key = (payload.get("experiment", "synthetic_low_memory"), payload["method"])
+        payloads_by_key.setdefault(key, []).append((path, payload))
+
+    selected: list[tuple[Path, dict]] = []
+    for key in sorted(payloads_by_key):
+        candidates = payloads_by_key[key]
+        if len(candidates) == 1:
+            selected.append(candidates[0])
+            continue
+
+        experiment, method = key
+        canonical = [
+            candidate
+            for candidate in candidates
+            if candidate[0].parent.name == method
+            and candidate[0].parent.parent.name == experiment
+        ]
+        if len(canonical) == 1:
+            selected.append(canonical[0])
+            continue
+
+        choices = ", ".join(str(path) for path, _ in candidates)
+        raise ValueError(
+            f"Multiple prediction artifacts found for experiment={experiment} method={method}: {choices}. "
+            "Keep one canonical checkpoints/<experiment>/<method>/predictions.pt artifact or pass explicit paths."
+        )
+    return selected
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--inputs", nargs="+", required=True)
@@ -100,6 +132,7 @@ def main() -> None:
     args = parser.parse_args()
 
     loaded = [(Path(item), torch.load(item, map_location="cpu")) for item in args.inputs]
+    loaded = select_inputs(loaded)
     experiments = {payload.get("experiment", "synthetic_low_memory") for _, payload in loaded}
     target_cache: dict[str, tuple[torch.Tensor, torch.Tensor, int]] = {}
     results: dict[str, object] = {
