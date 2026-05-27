@@ -46,6 +46,13 @@ changes.
 Audit fix: `scoring/CONSTRAINTS.md` now applies the train/held-out split rule to
 both `synthetic_low_memory` and `synthetic_high_frequency`.
 
+Packaging audit fix in progress: `scripts/evaluate.sh` now discovers prediction
+artifacts generically instead of hardcoding the reproduced method names, and the
+main evaluator computes the declared `row_gradient_mse` detail metric from
+artifact predictions and held-out targets. The Gaussian comparator now applies
+its learned quaternion rotation to ray coordinates. A fresh full reproduction
+job has been submitted to refresh `scores.json` after these changes.
+
 ## Remaining
 
 The reusable environment is complete at `core_claim_plus`. To push beyond this,

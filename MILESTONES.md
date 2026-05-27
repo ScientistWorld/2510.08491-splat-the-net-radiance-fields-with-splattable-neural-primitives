@@ -19,3 +19,7 @@
 ### [2026-05-27 17:16] - core_claim_plus
 - Completed the full reproduction script with the low-memory, high-frequency, and network-width ablation experiments; `python validate.py --compare` passes.
 - The width ablation is recorded as a scaled secondary test, but it does not support the paper's reported width trend here: hidden width 4 reached 28.80 dB and hidden width 8 reached 27.97 dB. Milestone remains `core_claim_plus` rather than `secondary_claims`.
+
+### [2026-05-27 17:34] - core_claim_plus
+- Audited the packaged environment with subagents and found two packaging gaps: default evaluation enumerated hardcoded method names, and `row_gradient_mse` was declared in scoring but not emitted by the main evaluator.
+- Updated the artifact evaluator and Gaussian baseline rotation handling; submitting a fresh full scaled reproduction job to refresh scores under the corrected evaluator.

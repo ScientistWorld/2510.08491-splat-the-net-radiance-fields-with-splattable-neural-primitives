@@ -4,7 +4,7 @@
 Tests held-out novel-view reconstruction quality in a constrained primitive
 budget setting.
 - **Metric**: `psnr` (higher is better)
-- **Supporting metrics**: `mse` (lower is better)
+- **Supporting metrics**: `mse` and `row_gradient_mse` (lower is better)
 - **Run**: `bash scripts/evaluate.sh <prediction artifacts>`
 
 ## Constraint: synthetic_low_memory
@@ -24,7 +24,7 @@ Tests held-out novel-view reconstruction on a more oscillatory procedural
 volume, preserving the paper's constrained-memory comparison while adding a
 second difficulty setting.
 - **Metric**: `psnr` (higher is better)
-- **Supporting metrics**: `mse` (lower is better)
+- **Supporting metrics**: `mse` and `row_gradient_mse` (lower is better)
 - **Run**: `bash scripts/evaluate.sh <prediction artifacts>`
 
 ## Constraint: synthetic_high_frequency
@@ -37,5 +37,6 @@ low-memory target.
 Tests the paper's claim that increasing the neural density hidden width improves
 expressivity, balanced against memory.
 - **Metric**: `psnr` (higher is better)
+- **Supporting metric**: `row_gradient_mse` (lower is better)
 - **Constraint metrics**: `memory_mb` and `closed_form_integral`
 - **Run**: `bash scripts/ablation.sh`

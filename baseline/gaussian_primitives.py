@@ -22,12 +22,27 @@ class GaussianPrimitiveScene(nn.Module):
         with torch.no_grad():
             self.sh_coeffs[:, 0, :] = 0.5
 
+    def rotation_matrices(self) -> torch.Tensor:
+        q = torch.nn.functional.normalize(self.raw_quat, dim=-1)
+        w, x, y, z = q.unbind(-1)
+        return torch.stack(
+            [
+                torch.stack([1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)], dim=-1),
+                torch.stack([2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)], dim=-1),
+                torch.stack([2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)], dim=-1),
+            ],
+            dim=-2,
+        )
+
     def forward(self, origins: torch.Tensor, dirs: torch.Tensor) -> torch.Tensor:
         scales = torch.nn.functional.softplus(self.log_scales) + 0.03
-        rel = origins[:, None, :] - self.centers[None, :, :]
+        rot = self.rotation_matrices()
+        rel_world = origins[:, None, :] - self.centers[None, :, :]
+        rel = torch.einsum("rpi,pji->rpj", rel_world, rot)
+        dirs_local = torch.einsum("ri,pji->rpj", dirs, rot)
         inv_var = 1.0 / (scales * scales)
-        a = (dirs[:, None, :] * dirs[:, None, :] * inv_var[None, :, :]).sum(dim=-1).clamp_min(1e-6)
-        b = 2.0 * (rel * dirs[:, None, :] * inv_var[None, :, :]).sum(dim=-1)
+        a = (dirs_local * dirs_local * inv_var[None, :, :]).sum(dim=-1).clamp_min(1e-6)
+        b = 2.0 * (rel * dirs_local * inv_var[None, :, :]).sum(dim=-1)
         c = (rel * rel * inv_var[None, :, :]).sum(dim=-1)
         t_mean = (-0.5 * b / a).clamp_min(0.0)
         dist = (c - 0.25 * b * b / a).clamp_min(0.0)

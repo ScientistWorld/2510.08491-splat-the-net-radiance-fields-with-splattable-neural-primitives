@@ -28,30 +28,14 @@ mkdir -p scoring
 DATA_PATH="${DATA_PATH:-}"
 
 if [ "$#" -eq 0 ]; then
-  if [ -e checkpoints/synthetic_low_memory/gaussian_primitives/predictions.pt ] && \
-     [ -e checkpoints/synthetic_high_frequency/gaussian_primitives/predictions.pt ] && \
-     [ -e checkpoints/network_width_ablation/neural_primitives_hidden4/predictions.pt ]; then
-    inputs=(
-      checkpoints/synthetic_low_memory/gaussian_primitives/predictions.pt
-      checkpoints/synthetic_low_memory/neural_primitives/predictions.pt
-      checkpoints/synthetic_high_frequency/gaussian_primitives/predictions.pt
-      checkpoints/synthetic_high_frequency/neural_primitives/predictions.pt
-      checkpoints/network_width_ablation/neural_primitives_hidden4/predictions.pt
-      checkpoints/network_width_ablation/neural_primitives_hidden8/predictions.pt
-    )
-  elif [ -e checkpoints/synthetic_low_memory/gaussian_primitives/predictions.pt ] && \
-       [ -e checkpoints/synthetic_high_frequency/gaussian_primitives/predictions.pt ]; then
-    inputs=(
-      checkpoints/synthetic_low_memory/gaussian_primitives/predictions.pt
-      checkpoints/synthetic_low_memory/neural_primitives/predictions.pt
-      checkpoints/synthetic_high_frequency/gaussian_primitives/predictions.pt
-      checkpoints/synthetic_high_frequency/neural_primitives/predictions.pt
-    )
-  else
-    inputs=(checkpoints/gaussian_primitives/predictions.pt checkpoints/neural_primitives/predictions.pt)
-  fi
+  mapfile -t inputs < <(find checkpoints -type f -name predictions.pt | sort)
 else
   inputs=("$@")
+fi
+
+if [ "${#inputs[@]}" -eq 0 ]; then
+  echo "No prediction artifacts found. Expected checkpoints/**/predictions.pt or explicit paths." >&2
+  exit 1
 fi
 
 if [ -n "$DATA_PATH" ]; then

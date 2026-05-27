@@ -14,13 +14,42 @@ DEFAULT_DATASETS = {
 }
 
 
-def load_targets(data_path: Path) -> torch.Tensor:
+def load_eval_data(data_path: Path) -> tuple[torch.Tensor, torch.Tensor, int]:
     data = torch.load(data_path, map_location="cpu")
     test_idx = torch.nonzero(data["test_mask"], as_tuple=False).squeeze(-1)
-    return data["rgb"][test_idx].float().clamp(0.0, 1.0)
+    target = data["rgb"][test_idx].float().clamp(0.0, 1.0)
+    view_ids = data["view_ids"][test_idx].long()
+    image_size = int(data["image_size"].item())
+    return target, view_ids, image_size
 
 
-def compute_metrics(path: Path, target: torch.Tensor, payload: dict | None = None) -> dict[str, float]:
+def horizontal_gradient_mse(
+    pred: torch.Tensor,
+    target: torch.Tensor,
+    view_ids: torch.Tensor,
+    image_size: int,
+) -> float:
+    unique_views = torch.unique_consecutive(view_ids)
+    expected = unique_views.numel() * image_size * image_size
+    if pred.shape[0] != expected:
+        raise ValueError(
+            f"Cannot compute row-detail metric from {pred.shape[0]} rays; expected "
+            f"{expected} full held-out view rays"
+        )
+    pred_images = pred.reshape(unique_views.numel(), image_size, image_size, 3)
+    target_images = target.reshape(unique_views.numel(), image_size, image_size, 3)
+    pred_grad = pred_images[:, :, 1:, :] - pred_images[:, :, :-1, :]
+    target_grad = target_images[:, :, 1:, :] - target_images[:, :, :-1, :]
+    return torch.mean((pred_grad - target_grad) ** 2).item()
+
+
+def compute_metrics(
+    path: Path,
+    target: torch.Tensor,
+    view_ids: torch.Tensor,
+    image_size: int,
+    payload: dict | None = None,
+) -> dict[str, float]:
     if payload is None:
         payload = torch.load(path, map_location="cpu")
     pred = payload["pred_rgb"].float().clamp(0.0, 1.0)
@@ -31,6 +60,7 @@ def compute_metrics(path: Path, target: torch.Tensor, payload: dict | None = Non
     return {
         "psnr": psnr,
         "mse": mse,
+        "row_gradient_mse": horizontal_gradient_mse(pred, target, view_ids, image_size),
         "primitive_count": float(payload["primitive_count"]),
         "param_count": float(payload["param_count"]),
         "memory_mb": float(payload["param_count"]) * 4.0 / 1_000_000.0,
@@ -49,6 +79,30 @@ def reference_metrics(path: Path) -> dict[str, set[str]]:
     }
 
 
+def select_inputs(loaded: list[tuple[Path, dict]]) -> list[tuple[Path, dict]]:
+    payloads_by_key: dict[tuple[str, str], list[tuple[Path, dict]]] = {}
+    for path, payload in loaded:
+        key = (payload.get("experiment", "synthetic_low_memory"), payload["method"])
+        payloads_by_key.setdefault(key, []).append((path, payload))
+
+    selected: list[tuple[Path, dict]] = []
+    for key in sorted(payloads_by_key):
+        candidates = payloads_by_key[key]
+        if len(candidates) == 1:
+            selected.append(candidates[0])
+            continue
+        canonical = [candidate for candidate in candidates if candidate[0].parent == Path("checkpoints") / key[0] / key[1]]
+        if len(canonical) == 1:
+            selected.append(canonical[0])
+            continue
+        choices = ", ".join(str(path) for path, _ in candidates)
+        raise ValueError(
+            f"Multiple prediction artifacts found for experiment={key[0]} method={key[1]}: {choices}. "
+            "Keep one canonical checkpoints/<experiment>/<method>/predictions.pt artifact or pass explicit paths."
+        )
+    return selected
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--inputs", nargs="+", required=True)
@@ -56,9 +110,9 @@ def main() -> None:
     parser.add_argument("--out", default="scoring/scores.json")
     parser.add_argument("--reference", default="scoring/reference.json")
     args = parser.parse_args()
-    loaded = [(Path(item), torch.load(item, map_location="cpu")) for item in args.inputs]
+    loaded = select_inputs([(Path(item), torch.load(item, map_location="cpu")) for item in args.inputs])
     experiments = {payload.get("experiment", "synthetic_low_memory") for _, payload in loaded}
-    target_cache: dict[str, torch.Tensor] = {}
+    target_cache: dict[str, tuple[torch.Tensor, torch.Tensor, int]] = {}
     results: dict[str, dict[str, dict[str, float]]] = {"experiments": {}}
     data_override = Path(args.data) if args.data else None
     metric_filter = reference_metrics(Path(args.reference))
@@ -71,9 +125,10 @@ def main() -> None:
                 data_path = DEFAULT_DATASETS.get(experiment)
                 if data_path is None:
                     raise ValueError(f"No default target dataset registered for experiment '{experiment}'")
-            target_cache[experiment] = load_targets(data_path)
+            target_cache[experiment] = load_eval_data(data_path)
         results["experiments"].setdefault(experiment, {"results": {}})
-        metrics = compute_metrics(path, target_cache[experiment], payload)
+        target, view_ids, image_size = target_cache[experiment]
+        metrics = compute_metrics(path, target, view_ids, image_size, payload)
         allowed = metric_filter.get(experiment)
         if allowed:
             metrics = {key: value for key, value in metrics.items() if key in allowed}

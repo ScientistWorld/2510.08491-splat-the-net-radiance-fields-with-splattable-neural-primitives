@@ -1,6 +1,6 @@
 # The system reads this file after the turn ends.
-action: done
-gpus: 0
+action: submit
+gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Packaging audit: no external assets required; method and baseline scripts now regenerate missing synthetic data from tracked code."
+notes: "Rerun the full scaled reproduction after fixing evaluator metric coverage and Gaussian baseline rotations; refresh scores.json and validate."
