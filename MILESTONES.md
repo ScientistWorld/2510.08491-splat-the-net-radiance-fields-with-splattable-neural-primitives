@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 <!-- Milestone levels (update "Current" above as you progress):
   none             — just started, no meaningful progress yet
@@ -33,6 +33,14 @@
 - Evaluation wrote `scoring/scores.json` and validation passed.
 - Core claim is not reached yet because the Gaussian baseline outperformed the
   neural primitive method in this run.
+
+### [2026-05-27 17:15] - core_claim
+- Corrected the reproduction to use spherical-harmonic color for both neural and
+  Gaussian primitives.
+- Neural primitives outperformed Gaussian primitives on held-out PSNR while
+  using fewer primitives and fewer reported parameters.
+- The result supports the paper's core quality/compactness claim on the scaled
+  procedural benchmark.
 
 ## Stop Justification
 - Not stopped.

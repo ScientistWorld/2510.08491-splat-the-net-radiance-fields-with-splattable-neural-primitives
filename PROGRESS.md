@@ -5,26 +5,23 @@
 Implemented a scaled reproduction environment for the paper's central primitive
 representation. The method code performs ellipsoid ray intersection,
 closed-form cosine-network density integration, opacity conversion, and
-front-to-back compositing. A Gaussian primitive baseline and artifact-only
-evaluator are also implemented.
+front-to-back compositing. It now uses the same degree-3 spherical-harmonic
+color parameterization as the Gaussian primitive baseline. A Gaussian primitive
+baseline and artifact-only evaluator are also implemented.
 
 ## Results
 
-The first successful GPU run reached `method_runs`: both baseline and neural
-primitive training completed and wrote `scoring/scores.json`. The result did not
-support the core claim because the Gaussian baseline had higher held-out PSNR.
-That run also exposed a mismatch with the paper setup: color was RGB-only and
-the Gaussian baseline did not carry the paper-style SH/geometry parameter count.
-The next job uses SH color for both methods and a lower-memory primitive ratio
-closer to the paper's Table 1 comparison.
+The corrected SH-color GPU run supports the scaled core claim. On the procedural
+low-memory view-synthesis benchmark, the Gaussian baseline reached 27.69 dB
+PSNR with 30 primitives and 1,770 parameters. The neural primitive method
+reached 29.34 dB PSNR with 16 primitives and 1,584 parameters, while preserving
+closed-form density integration.
 
 ## Remaining
 
-Run the corrected SH-color GPU job. If the neural primitive method beats the
-Gaussian baseline on held-out PSNR while using fewer primitives and comparable
-or lower reported parameters, update the milestone to `core_claim`. If not,
-continue tuning the scene difficulty, initialization, and primitive budget while
-preserving the paper's computation.
+Run one cleanup job with the finite regularizer patch so the logged training
+loss is well behaved. After that, possible extensions are additional procedural
+scene difficulty settings or larger Blender-style synthetic scenes.
 
 ## Issues
 
@@ -36,9 +33,9 @@ First GPU smoke job built the CUDA container and installed PyTorch successfully,
 but failed during synthetic data generation because `torch.cos` was called on a
 Python float camera angle. This is fixed in `data/synthetic_scene.py`.
 
-The first successful training run logged `NaN` for the neural loss due to the
-anisotropy regularizer. The image MSE stayed finite, but the regularizer has
-been replaced with a finite log-scale variance penalty.
+The first two neural training runs logged `NaN` for the combined loss even
+though image MSE stayed finite. The regularizer has been rewritten with an
+explicit finite centered-square penalty and a fallback guard.
 
 ## Deviations from Paper
 

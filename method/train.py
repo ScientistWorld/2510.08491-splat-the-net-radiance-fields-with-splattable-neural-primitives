@@ -44,8 +44,12 @@ def main() -> None:
         idx = train_idx[torch.randint(0, train_idx.numel(), (args.batch_rays,), device=device)]
         pred = model(origins[idx], dirs[idx])
         mse = torch.mean((pred - rgb[idx]) ** 2)
-        scale_reg = 0.003 * model.log_scales.var(dim=1).mean()
+        centered_log_scales = model.log_scales - model.log_scales.mean(dim=1, keepdim=True)
+        scale_reg = 0.003 * torch.nan_to_num(centered_log_scales.square().mean(), nan=0.0, posinf=1.0, neginf=1.0)
         loss = mse + scale_reg
+        if not torch.isfinite(loss):
+            print({"warning": "nonfinite_loss_fallback", "mse": float(mse.detach().cpu())}, flush=True)
+            loss = mse
         opt.zero_grad(set_to_none=True)
         loss.backward()
         opt.step()
