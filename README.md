@@ -16,21 +16,21 @@ Gaussian primitives while using fewer primitives and a compact parameter budget.
 
 # Problem Definition
 
-The task is novel-view synthesis from posed RGB views of a bounded volumetric
-scene. A submitted system receives camera rays and training colors, optimizes a
-compact primitive-based radiance-field representation, and renders held-out
-camera views.
+The task is novel-view synthesis from posed RGB observations of a bounded
+volumetric scene. A submitted system receives camera rays and RGB targets for
+the training views, then writes held-out RGB predictions for the provided test
+views in the standard artifact format.
 
-The evaluation focuses on low-memory reconstruction quality. A successful
-system should render held-out views accurately while using few primitives and a
-small parameter budget. The problem definition is method-agnostic: any approach
-may produce predictions in the expected artifact format, as long as it uses the
-provided training split and does not train on held-out target colors.
+The benchmark emphasizes reconstruction quality under a compact representation
+budget. A successful submission improves held-out image fidelity while reporting
+the actual size of the representation it used. It must respect the saved
+train/test masks and must not use held-out target colors for training, model
+selection, or early stopping.
 
-This reproduction uses a deterministic procedural volumetric scene as the
-minimum benchmark. The original paper evaluates on Blender Synthetic,
-Mip-NeRF360, Tanks & Temples, and Deep Blending; those datasets remain natural
-extensions for later, larger reproductions.
+This reproduction uses deterministic procedurally generated volumetric scenes as
+the minimum benchmark. Larger future extensions can replace these with standard
+novel-view synthesis datasets while preserving the same artifact-based
+evaluation interface.
 
 ---
 
@@ -68,24 +68,26 @@ geometry regularizer discouraging extremely anisotropic ellipsoids.
 
 # Evaluation
 
-Evaluation reads saved prediction artifacts and never imports the paper method.
-Each artifact contains held-out RGB predictions, the method name, primitive
-count, parameter count, and whether the renderer used an analytic closed-form
-line integral. Held-out target colors are loaded by `eval/` from the generated
-benchmark data rather than trusted from submitted artifacts.
+Evaluation reads saved prediction artifacts and never imports solution code.
+Each artifact must provide held-out RGB predictions, a method identifier, and
+the resource/compliance fields required by the scoring contract. Held-out target
+colors are loaded by `eval/` from the generated benchmark data rather than
+trusted from submitted artifacts.
 
 The primary metric is PSNR on held-out rays. MSE is included because it is
-equivalent to PSNR for normalized RGB values. Primitive count and parameter
-count are constraint metrics because the paper's central claim is quality under
-a compact primitive budget, not quality from simply adding more primitives. The
-closed-form integral flag records whether the submitted output came from a
-renderer that preserves the paper's key constraint of integrating densities
-without ray marching at evaluation time.
+equivalent to PSNR for normalized RGB values. `row_gradient_mse` measures
+horizontal detail preservation and helps detect overly smooth predictions.
+Representation size is scored through the artifact's declared count or memory
+fields, depending on the experiment. `closed_form_integral` is a declared
+compliance field for submissions that claim direct analytic line integration; it
+is not independently inferred from source code by the evaluator.
 
 Run:
 
 ```bash
-bash scripts/evaluate.sh checkpoints/gaussian_primitives/predictions.pt checkpoints/neural_primitives/predictions.pt
+bash scripts/evaluate.sh \
+  checkpoints/synthetic_low_memory/gaussian_primitives/predictions.pt \
+  checkpoints/synthetic_low_memory/neural_primitives/predictions.pt
 ```
 
 The script writes `scoring/scores.json`.
@@ -285,6 +287,40 @@ The script writes `scoring/scores.json`.
 ### [2026-05-27 17:16] - core_claim_plus
 - Completed the full reproduction script with the low-memory, high-frequency, and network-width ablation experiments; `python validate.py --compare` passes.
 - The width ablation is recorded as a scaled secondary test, but it does not support the paper's reported width trend here: hidden width 4 reached 28.80 dB and hidden width 8 reached 27.97 dB. Milestone remains `core_claim_plus` rather than `secondary_claims`.
+
+</details>
+
+### Iteration 8: gpt-5.5 (verifier)
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 7m | **GPU**: 0.0h
+- **Jobs**: 9 total (8 completed, 1 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-05-27 16:56] - core_claim
+- Verified the existing scaled reproduction result supports the central low-memory claim: neural primitives improve held-out PSNR over the Gaussian primitive baseline while using fewer primitives and parameters.
+- Extended the benchmark setup to submit an additional high-frequency procedural setting; milestone remains `core_claim` until that job completes successfully.
+
+### [2026-05-27 16:59] - core_claim
+- Continued audit after milestone reset to `method_runs`: confirmed the implementation is the paper's splattable neural primitive algorithm rather than a surrogate, and `eval/` remains method-independent.
+- Kept the restored milestone at `core_claim` based on the existing validated low-memory run; resubmitting the expanded job to test for `core_claim_plus`.
+
+### [2026-05-27 17:04] - core_claim_plus
+- Completed the expanded two-setting job. Neural primitives outperform Gaussian primitives on both `synthetic_low_memory` and `synthetic_high_frequency`.
+- Added a network-width ablation target to test the paper's secondary `N_sigma` expressivity claim in the next job.
+
+### [2026-05-27 17:16] - core_claim_plus
+- Completed the full reproduction script with the low-memory, high-frequency, and network-width ablation experiments; `python validate.py --compare` passes.
+- The width ablation is recorded as a scaled secondary test, but it does not support the paper's reported width trend here: hidden width 4 reached 28.80 dB and hidden width 8 reached 27.97 dB. Milestone remains `core_claim_plus` rather than `secondary_claims`.
+
+### [2026-05-27 17:34] - core_claim_plus
+- Audited the packaged environment with subagents and found two packaging gaps: default evaluation enumerated hardcoded method names, and `row_gradient_mse` was declared in scoring but not emitted by the main evaluator.
+- Updated the artifact evaluator and Gaussian baseline rotation handling; submitting a fresh full scaled reproduction job to refresh scores under the corrected evaluator.
+
+### [2026-05-27 17:36] - core_claim_plus
+- Completed final verification CPU job `ba1a312b-614`; it regenerated canonical/train/test scores with `row_gradient_mse` and `python validate.py --compare` passed.
+- Final verifier confirmed method-agnostic documentation, artifact-based evaluation, train/test split wiring, and scoring constraints are ready for gym use.
 
 </details>
 
