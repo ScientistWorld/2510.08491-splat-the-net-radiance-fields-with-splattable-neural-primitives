@@ -30,5 +30,5 @@
 action: submit
 gpus: 1
 test: true
-milestone: method_runs
-notes: "Run corrected SH-color comparison with 30 Gaussian primitives vs 16 closed-form neural primitives for the low-memory core claim."
+milestone: core_claim
+notes: "Cleanup rerun after finite regularizer patch; verify core-claim scores remain and neural training logs finite loss."
