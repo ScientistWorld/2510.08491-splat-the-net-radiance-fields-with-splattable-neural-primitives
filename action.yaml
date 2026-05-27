@@ -31,4 +31,4 @@ action: submit
 gpus: 1
 test: true
 milestone: none
-notes: "GPU smoke reproduction: build/install torch, generate procedural views, train Gaussian baseline and closed-form neural primitives, then evaluate saved predictions."
+notes: "Retry after fixing synthetic camera generation. Expected to train Gaussian baseline and closed-form neural primitives, then write scoring/scores.json."

@@ -1,0 +1,24 @@
+{
+  "experiments": {
+    "synthetic_low_memory": {
+      "results": {
+        "gaussian_primitives": {
+          "closed_form_integral": 0.0,
+          "mae": 0.003197978250682354,
+          "mse": 0.00035559391835704446,
+          "param_count": 700.0,
+          "primitive_count": 70.0,
+          "psnr": 34.49045658111572
+        },
+        "neural_primitives": {
+          "closed_form_integral": 1.0,
+          "mae": 0.006214057561010122,
+          "mse": 0.0010095348116010427,
+          "param_count": 648.0,
+          "primitive_count": 12.0,
+          "psnr": 29.958786964416504
+        }
+      }
+    }
+  }
+}
