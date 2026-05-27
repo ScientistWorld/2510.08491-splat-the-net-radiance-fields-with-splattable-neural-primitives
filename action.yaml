@@ -1,6 +1,4 @@
 # The system reads this file after the turn ends.
-action: submit
-gpus: 0
-test: true
+action: done
 milestone: core_claim_plus
-notes: "CPU verification job to regenerate scores.json with row_gradient_mse, refresh train/test scores, and run validate.py --compare."
+notes: "Final verification passed; scores were refreshed with row_gradient_mse and validate.py --compare passed."

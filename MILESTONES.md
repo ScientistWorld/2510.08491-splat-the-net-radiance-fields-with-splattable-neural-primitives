@@ -23,3 +23,7 @@
 ### [2026-05-27 17:34] - core_claim_plus
 - Audited the packaged environment with subagents and found two packaging gaps: default evaluation enumerated hardcoded method names, and `row_gradient_mse` was declared in scoring but not emitted by the main evaluator.
 - Updated the artifact evaluator and Gaussian baseline rotation handling; submitting a fresh full scaled reproduction job to refresh scores under the corrected evaluator.
+
+### [2026-05-27 17:36] - core_claim_plus
+- Completed final verification CPU job `ba1a312b-614`; it regenerated canonical/train/test scores with `row_gradient_mse` and `python validate.py --compare` passed.
+- Final verifier confirmed method-agnostic documentation, artifact-based evaluation, train/test split wiring, and scoring constraints are ready for gym use.

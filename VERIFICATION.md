@@ -14,9 +14,9 @@ declared compactness and direct-integration constraints.
 - **Minor**: `scoring/reference.json` mixed paper-reported values, derived
   values, and benchmark-local metrics without explicit notes explaining which
   were which.
-- **Critical pending validation**: the evaluator now computes
-  `row_gradient_mse`, but the canonical `scoring/scores.json` still needs to be
-  regenerated from the saved prediction artifacts inside the container.
+- **Resolved critical**: the evaluator now computes `row_gradient_mse`; the
+  canonical `scoring/scores.json` needed a container-side refresh so this metric
+  was present in the actual scored outputs.
 
 ## Fixes Applied
 - Rewrote the strict method-agnostic documentation to describe only the
@@ -28,15 +28,18 @@ declared compactness and direct-integration constraints.
 - Replaced the next job script with a CPU-only verification pass that refreshes
   `scores.json`, `scores_train.json`, and `scores_test.json`, then runs
   `python validate.py --compare`.
+- Ran the CPU verification job `ba1a312b-614` successfully. The refreshed
+  canonical, train, and test score files all include `row_gradient_mse`, and
+  `python validate.py --compare` reports all checks passed.
 
 ## Final Judgment
-The workspace is close to ready for gym use. The remaining required check is the
-submitted CPU validation job, which should regenerate the stale canonical scores
-with the new metric coverage and confirm the JSON contract. If that job passes,
-the workspace should be suitable for both improve and from-scratch modes.
+The workspace is ready for gym use at `core_claim_plus`. The problem/evaluation
+documentation is now method-agnostic, the evaluator reads submitted artifacts
+without importing method code, train/test split artifacts are complete and
+rewired correctly, and the scoring contract covers both reconstruction quality
+and compactness/compliance constraints.
 
 - Milestone: core_claim_plus
-- Ready for gym use: partial
-- Confidence: medium
-- Key limitation: synthetic procedural data only; canonical scores are pending a
-  container-side refresh.
+- Ready for gym use: yes
+- Confidence: high
+- Key limitation: synthetic procedural data only.
