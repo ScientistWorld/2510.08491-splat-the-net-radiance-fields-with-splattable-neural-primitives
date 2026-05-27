@@ -4,7 +4,7 @@
 Tests held-out novel-view reconstruction quality in a constrained primitive
 budget setting.
 - **Metric**: `psnr` (higher is better)
-- **Supporting metrics**: `mse` and `mae` (lower is better)
+- **Supporting metrics**: `mse` (lower is better)
 - **Run**: `bash scripts/evaluate.sh <prediction artifacts>`
 
 ## Constraint: synthetic_low_memory

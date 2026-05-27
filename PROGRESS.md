@@ -7,7 +7,9 @@ representation. The method code performs ellipsoid ray intersection,
 closed-form cosine-network density integration, opacity conversion, and
 front-to-back compositing. It now uses the same degree-3 spherical-harmonic
 color parameterization as the Gaussian primitive baseline. A Gaussian primitive
-baseline and artifact-only evaluator are also implemented.
+baseline and artifact-only evaluator are also implemented. A continuation audit
+confirmed the method code is recognizable as the paper's splattable neural
+primitive algorithm and not a surrogate.
 
 ## Results
 
@@ -16,6 +18,12 @@ low-memory view-synthesis benchmark, the Gaussian baseline reached 27.69 dB
 PSNR with 30 primitives and 1,770 parameters. The neural primitive method
 reached 28.45 dB PSNR with 16 primitives and 1,584 parameters, while preserving
 closed-form density integration.
+
+During continuation, `reference.json` was corrected to remove non-paper MAE
+reference values. Evaluation was hardened to load held-out targets from
+`data/generated/synthetic_views.pt` instead of trusting target tensors bundled
+inside prediction artifacts. `python validate.py --compare` passes after these
+changes.
 
 ## Remaining
 

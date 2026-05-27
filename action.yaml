@@ -5,4 +5,4 @@ action: done
 gpus: 1
 test: false
 milestone: core_claim
-notes: "Reproduced the scaled core claim: neural splattable primitives outperform the Gaussian primitive baseline on held-out procedural views while using fewer primitives/parameters and preserving closed-form density integration."
+notes: "Continuation audit restored core_claim. Fixed scoring metadata to remove non-paper MAE references and hardened eval to load held-out targets from evaluator-owned generated data; validate.py --compare passes."

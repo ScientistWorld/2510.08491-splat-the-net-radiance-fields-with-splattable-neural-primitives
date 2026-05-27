@@ -25,6 +25,7 @@ set -e
 cd /home/user
 
 mkdir -p scoring
+DATA_PATH="${DATA_PATH:-data/generated/synthetic_views.pt}"
 
 if [ "$#" -eq 0 ]; then
   inputs=(checkpoints/gaussian_primitives/predictions.pt checkpoints/neural_primitives/predictions.pt)
@@ -32,4 +33,4 @@ else
   inputs=("$@")
 fi
 
-python -m eval.evaluate_predictions --inputs "${inputs[@]}" --out scoring/scores.json
+python -m eval.evaluate_predictions --inputs "${inputs[@]}" --data "$DATA_PATH" --out scoring/scores.json

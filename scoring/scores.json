@@ -4,7 +4,6 @@
       "results": {
         "gaussian_primitives": {
           "closed_form_integral": 0.0,
-          "mae": 0.008125394582748413,
           "mse": 0.0017037518555298448,
           "param_count": 1770.0,
           "primitive_count": 30.0,
@@ -12,7 +11,6 @@
         },
         "neural_primitives": {
           "closed_form_integral": 1.0,
-          "mae": 0.007933423854410648,
           "mse": 0.0014280875911936164,
           "param_count": 1584.0,
           "primitive_count": 16.0,
