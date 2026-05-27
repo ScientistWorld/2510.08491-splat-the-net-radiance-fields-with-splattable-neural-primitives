@@ -1,6 +1,4 @@
 # The system reads this file after the turn ends.
-action: submit
-gpus: 1
-test: true
+action: done
 milestone: core_claim_plus
-notes: "Refresh scores with corrected scaled protocol: longer neural-primitive optimization and paper MLP learning rate."
+notes: "Final verification complete: corrected-protocol scores pass validation and support the scaled core claim plus one additional setting."

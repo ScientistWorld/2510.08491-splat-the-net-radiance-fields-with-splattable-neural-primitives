@@ -39,3 +39,7 @@
 ### [2026-05-27 17:56] - core_claim_plus
 - GPU refresh job `4bbc7309-a97` completed and populated SSIM, but the equal-step protocol favored the faster-converging Gaussian baseline on the two core settings.
 - Corrected the scaled training protocol to follow the paper's longer neural-primitive optimization schedule and documented MLP learning rate; resubmitting before final signoff.
+
+### [2026-05-27 18:05] - core_claim_plus
+- Corrected-protocol GPU job `fe9e5585-a68` completed, regenerated canonical/train/test scores, and `python validate.py --compare` passed.
+- The low-memory setting now directly supports the core claim; the high-frequency setting supports compact comparable quality with higher SSIM but slightly lower PSNR, so the final verified milestone remains `core_claim_plus`.

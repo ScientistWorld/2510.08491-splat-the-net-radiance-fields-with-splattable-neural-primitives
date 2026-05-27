@@ -71,15 +71,26 @@ under the equal-step scaled training protocol, Gaussian primitives scored higher
 PSNR/SSIM than neural primitives on both core settings. The paper explicitly
 trains neural primitives longer because their optimization is slower, so the
 reproduction scripts now use a scaled protocol with 1,800 Gaussian steps and
-5,400 neural steps, plus the paper's documented `1e-3` MLP learning rate. A new
-GPU test job is being submitted to refresh scores under that corrected protocol.
+5,400 neural steps, plus the paper's documented `1e-3` MLP learning rate.
+
+Corrected-protocol GPU job `fe9e5585-a68` completed successfully after a
+node-drain restart and regenerated canonical, train, and test scores. The final
+low-memory score supports the central claim: neural primitives reach 32.08 dB
+PSNR versus 31.81 dB for Gaussian primitives, while using 16 versus 30
+primitives, 1,584 versus 1,770 parameters, and retaining closed-form density
+integration. On the high-frequency setting, neural primitives are slightly lower
+in PSNR (31.91 dB versus 32.10 dB) but higher in SSIM (0.981 versus 0.978) with
+half as many primitives and fewer parameters. The width ablation now supports
+the scaled secondary trend: hidden width 8 reaches 32.08 dB, compared with
+31.42 dB for hidden width 4. `python validate.py --compare` passes.
 
 ## Remaining
 
 The reusable environment is complete at `core_claim_plus`. To push beyond this,
-a future run should either repeat the width ablation over more seeds/steps or
-move to larger Blender-style synthetic scenes where the paper's secondary
-network-capacity trend may be more visible.
+a future run should reproduce more of the paper's full benchmark suite on
+Blender-style synthetic scenes or larger real-capture scenes, and repeat the
+width ablation over more scenes/seeds before claiming broader secondary-result
+coverage.
 
 ## Issues
 

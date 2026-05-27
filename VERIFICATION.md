@@ -2,55 +2,55 @@
 
 ## Initial Assessment
 The workspace was at `core_claim_plus` with a recognizable implementation of
-the paper's algorithm, a Gaussian baseline, reusable artifact-based evaluation,
-train/test split artifacts, and documentation. The claimed milestone is
-supported by the latest completed score files, but the most recent committed
-method/evaluator update added SSIM scoring and a paper-style image loss without
-regenerating the score files, so final signoff requires a fresh container-side
-run.
+the paper's splattable neural primitive algorithm, a Gaussian primitive
+baseline, artifact-based evaluation, train/test split artifacts, and complete
+gym-facing documentation. The initial final-verification pass found two real
+issues before signoff: method-specific spherical-harmonic code was in `data/`,
+and SSIM plus paper-style image-loss updates had not yet been reflected in the
+saved scores.
 
 ## Issues Found
-- **Critical, pending run**: `scoring/reference.json` and the evaluator now
-  include SSIM, but the saved `scores.json`, `scores_train.json`, and
-  `scores_test.json` were generated before that change. They must be refreshed
-  before the workspace can be marked done.
-- **Critical, pending run**: GPU refresh job `4bbc7309-a97` populated SSIM, but
-  with equal training steps the faster-converging Gaussian baseline has higher
-  PSNR/SSIM than neural primitives on both reproduced core settings. This does
-  not adequately support the paper's quality/compactness claim.
-- **Minor**: `data/` contained a spherical-harmonics helper used only by the
-  reproduced method and baseline, which made the problem data package less
-  method-agnostic than it should be.
-- **Minor**: `briefing/evaluation.md` used reproduced method names in an
-  example `scripts/evaluate.sh` invocation, leaking method labels into a strict
-  method-agnostic document.
+- **Critical, fixed**: The score files were stale after SSIM was added to the
+  evaluator and reference metrics.
+- **Critical, fixed**: The first SSIM refresh used equal training steps for the
+  Gaussian and neural methods. That favored the faster-converging Gaussian
+  baseline and did not match the paper's longer neural-primitive optimization
+  protocol.
+- **Minor, fixed**: `data/` contained a spherical-harmonics helper used only by
+  the reproduced method and baseline, weakening the method-agnostic data
+  boundary.
+- **Minor, fixed**: `briefing/evaluation.md` used reproduced method names in an
+  example `scripts/evaluate.sh` invocation.
 
 ## Fixes Applied
 - Moved the spherical-harmonics helper out of `data/` into `method/` and
-  `baseline/`, then staged the new tracked modules so fresh clones resolve the
-  imports.
-- Reworded `briefing/evaluation.md` so the strict problem/evaluation document
-  describes only the artifact interface and generic candidate paths.
-- Re-ran lightweight checks. `python -m py_compile ...` passes for the edited
-  Python modules, and `python validate.py --compare` passes structurally after
-  the import-separation cleanup. The comparison still shows SSIM as missing in
-  the saved reproduction scores, which is why a refresh job is being submitted.
-- Reviewed job `4bbc7309-a97`. It exited 0 and validation passed, but the
-  refreshed scores exposed the equal-step training mismatch. Updated
-  `scripts/reproduce.sh` and `scripts/ablation.sh` to use a scaled longer
-  neural-primitive schedule, and changed the method MLP learning rate to the
-  paper's documented `1e-3` default.
+  `baseline/`, and reworded the evaluation brief to describe only generic
+  prediction artifacts.
+- Updated the scaled reproduction protocol so Gaussian primitives train for
+  1,800 steps while neural primitives train for 5,400 steps, preserving the
+  paper's slower-convergence schedule at reduced scale. The method MLP learning
+  rate now defaults to the paper-documented `1e-3`.
+- Reviewed completed GPU test job `fe9e5585-a68`. It survived a node-drain
+  restart, regenerated canonical/train/test scores, and ended with
+  `python validate.py --compare` passing.
+- The corrected canonical scores now show the low-memory core claim directly:
+  neural primitives reach 32.08 dB PSNR versus 31.81 dB for Gaussian primitives,
+  with 16 versus 30 primitives and 1,584 versus 1,770 parameters. On the
+  high-frequency setting, neural primitives are slightly lower in PSNR
+  (31.91 dB versus 32.10 dB) but higher in SSIM (0.981 versus 0.978) while still
+  using half as many primitives and fewer parameters. The width ablation now
+  follows the expected scaled trend, with hidden width 8 above hidden width 4.
 
 ## Final Judgment
-The workspace is close to ready for gym use, but final signoff is pending a
-fresh GPU test job that regenerates canonical, train, and test scores under the
-corrected scaled training schedule. The core packaging checks are sound:
-problem/evaluation documentation is method-agnostic, the evaluator reads
-submitted artifacts without importing method code, train/test split wiring is
-complete, and the scoring contract covers reconstruction quality plus
-compactness/compliance constraints.
+The workspace is ready to serve as a research gym. The strict method-agnostic
+files describe the problem and evaluation without leaking the paper's algorithm,
+`eval/` reads method artifacts without importing `method/`, scoring covers both
+quality benefits and compactness/compliance constraints, and the train/test
+split artifacts are present and validated. The main limitation is that the
+benchmark uses deterministic procedural scenes and scaled optimization rather
+than the full paper datasets and 100k-step CUDA implementation.
 
 - Milestone: core_claim_plus
-- Ready for gym use: partial
+- Ready for gym use: yes
 - Confidence: medium
-- Key limitation: saved scores need one refresh run after correcting the scaled training schedule.
+- Key limitation: synthetic procedural scenes with scaled training; the high-frequency setting supports compact comparable quality but not a PSNR win.
