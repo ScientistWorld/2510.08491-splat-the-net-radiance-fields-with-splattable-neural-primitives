@@ -5,16 +5,16 @@
         "neural_primitives_hidden4": {
           "closed_form_integral": 1.0,
           "memory_mb": 0.005056,
-          "mse": 0.0008503936696797609,
-          "psnr": 30.703799724578857,
-          "row_gradient_mse": 0.0011030897730961442
+          "mse": 0.0007203787681646645,
+          "psnr": 31.424391269683838,
+          "row_gradient_mse": 0.0010368101065978408
         },
         "neural_primitives_hidden8": {
           "closed_form_integral": 1.0,
           "memory_mb": 0.006336,
-          "mse": 0.0007259385893121362,
-          "psnr": 31.391000747680664,
-          "row_gradient_mse": 0.0010650161420926452
+          "mse": 0.0006188167026266456,
+          "psnr": 32.08437919616699,
+          "row_gradient_mse": 0.0009696779889054596
         }
       }
     },
@@ -31,12 +31,12 @@
         },
         "neural_primitives": {
           "closed_form_integral": 1.0,
-          "mse": 0.000730931933503598,
+          "mse": 0.0006446270272135735,
           "param_count": 1782.0,
           "primitive_count": 18.0,
-          "psnr": 31.361231803894043,
-          "row_gradient_mse": 0.00040302780689671636,
-          "ssim": 0.9739320874214172
+          "psnr": 31.906914710998535,
+          "row_gradient_mse": 0.0003405980532988906,
+          "ssim": 0.9811825752258301
         }
       }
     },
@@ -53,12 +53,12 @@
         },
         "neural_primitives": {
           "closed_form_integral": 1.0,
-          "mse": 0.0007989745354279876,
+          "mse": 0.0006188167026266456,
           "param_count": 1584.0,
           "primitive_count": 16.0,
-          "psnr": 30.974669456481934,
-          "row_gradient_mse": 0.0011326511157676578,
-          "ssim": 0.9704030156135559
+          "psnr": 32.08437919616699,
+          "row_gradient_mse": 0.0009696779889054596,
+          "ssim": 0.9771047234535217
         }
       }
     }
