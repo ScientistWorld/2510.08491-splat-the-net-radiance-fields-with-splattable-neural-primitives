@@ -10,5 +10,17 @@ set -e
 
 cd /home/user
 
-# TODO: run the paper's method
-# TODO: call scripts/evaluate.sh to score
+DATA_PATH="${DATA_PATH:-data/generated/synthetic_views.pt}"
+STEPS="${STEPS:-1800}"
+BATCH_RAYS="${BATCH_RAYS:-4096}"
+NEURAL_PRIMITIVES="${NEURAL_PRIMITIVES:-12}"
+
+python -m method.train \
+  --data "$DATA_PATH" \
+  --out checkpoints/neural_primitives \
+  --steps "$STEPS" \
+  --batch-rays "$BATCH_RAYS" \
+  --primitives "$NEURAL_PRIMITIVES" \
+  --hidden 8
+
+bash scripts/evaluate.sh checkpoints/neural_primitives/predictions.pt

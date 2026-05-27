@@ -26,5 +26,10 @@ cd /home/user
 
 mkdir -p scoring
 
-# TODO: implement evaluation using code in eval/
-# Must write scoring/scores.json at the end
+if [ "$#" -eq 0 ]; then
+  inputs=(checkpoints/gaussian_primitives/predictions.pt checkpoints/neural_primitives/predictions.pt)
+else
+  inputs=("$@")
+fi
+
+python -m eval.evaluate_predictions --inputs "${inputs[@]}" --out scoring/scores.json

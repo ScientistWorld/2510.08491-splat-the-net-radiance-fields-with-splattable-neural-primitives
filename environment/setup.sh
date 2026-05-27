@@ -16,4 +16,4 @@
 
 set -e
 
-# uv pip install --system <packages>
+uv pip install --system torch==2.3.1 numpy==1.26.4

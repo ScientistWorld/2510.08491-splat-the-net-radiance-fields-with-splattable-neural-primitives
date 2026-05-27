@@ -2,36 +2,38 @@
 
 ## What Works
 
-<!-- What has been successfully reproduced so far. -->
+Implemented a scaled reproduction environment for the paper's central primitive
+representation. The method code performs ellipsoid ray intersection,
+closed-form cosine-network density integration, opacity conversion, and
+front-to-back compositing. A Gaussian primitive baseline and artifact-only
+evaluator are also implemented.
 
 ## Results
 
-<!-- Reproduced numbers compared to the paper's reported numbers. -->
+No compute-node results yet. The next submitted job will generate the procedural
+view-synthesis data, train the Gaussian baseline and neural primitive method,
+write prediction artifacts, and evaluate them into `scoring/scores.json`.
 
 ## Remaining
 
-<!-- What still needs to be done to reach higher milestones. -->
+Run the first GPU job. If the neural primitive method beats the Gaussian
+baseline on held-out PSNR while using fewer primitives and comparable or lower
+reported parameters, update the milestone to `core_claim`. If the method only
+runs or the result is weak, diagnose optimization settings and resubmit.
 
 ## Issues
 
-<!-- Blockers, bugs, or difficulties encountered. -->
+The original CUDA rasterizer and full datasets are not available from the paper
+markdown. This pass uses a PyTorch implementation of the same computational
+steps rather than a custom CUDA splatter.
 
 ## Deviations from Paper
 
-<!-- Do not edit this section unless you deviated from the paper's original setup.
-     For each deviation, document: what the paper used, what you substituted, and why.
-
-     ACCEPTABLE deviations (data/resource/scale substitutions — milestones still valid):
-       - Replaced a proprietary dataset with a public one
-       - Used a smaller model of the same architecture
-       - Scaled down training (fewer epochs, smaller batch)
-       - Used a different library for the same algorithm
-
-     UNACCEPTABLE deviations (algorithm substitutions — milestones above 'none' are void):
-       - Replaced the paper's algorithm with a fundamentally different one
-       - Wrote a generic model trained to approximate the method's outputs
-         instead of implementing the method's computational steps
-
-     The test: could someone reading your code identify which algorithm from
-     the paper you implemented? If not, you replaced the method. -->
-
+- The paper evaluates on Blender Synthetic, Mip-NeRF360, Tanks & Temples, and
+  Deep Blending. This first benchmark uses a deterministic procedural volumetric
+  scene to keep the minimum reproduction self-contained and quick to iterate.
+- The paper uses a CUDA differentiable splatting implementation and 100k
+  training iterations. This reproduction uses PyTorch tensor operations and a
+  scaled number of iterations/primitives while preserving the paper's primitive
+  computation: ellipsoid bounds, cosine density network, analytic antiderivative,
+  opacity kernel, and front-to-back compositing.

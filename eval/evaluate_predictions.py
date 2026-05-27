@@ -1,0 +1,43 @@
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+import torch
+
+
+def compute_metrics(path: Path) -> dict[str, float]:
+    payload = torch.load(path, map_location="cpu")
+    pred = payload["pred_rgb"].float().clamp(0.0, 1.0)
+    target = payload["target_rgb"].float().clamp(0.0, 1.0)
+    mse = torch.mean((pred - target) ** 2).item()
+    psnr = -10.0 * torch.log10(torch.tensor(max(mse, 1e-10))).item()
+    mae = torch.mean(torch.abs(pred - target)).item()
+    return {
+        "psnr": psnr,
+        "mse": mse,
+        "mae": mae,
+        "primitive_count": float(payload["primitive_count"]),
+        "param_count": float(payload["param_count"]),
+        "closed_form_integral": 1.0 if payload.get("uses_closed_form_integral", False) else 0.0,
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--inputs", nargs="+", required=True)
+    parser.add_argument("--out", default="scoring/scores.json")
+    args = parser.parse_args()
+    results: dict[str, dict[str, dict[str, float]]] = {"experiments": {"synthetic_low_memory": {"results": {}}}}
+    for item in args.inputs:
+        path = Path(item)
+        payload = torch.load(path, map_location="cpu")
+        results["experiments"]["synthetic_low_memory"]["results"][payload["method"]] = compute_metrics(path)
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(results, indent=2, sort_keys=True) + "\n")
+
+
+if __name__ == "__main__":
+    main()

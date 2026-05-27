@@ -18,7 +18,11 @@ set -e
 
 cd /home/user
 
-# TODO: implement full reproduction pipeline
-# e.g.:
-#   bash scripts/baseline.sh
-#   bash scripts/method.sh
+DATA_PATH="${DATA_PATH:-data/generated/synthetic_views.pt}"
+IMAGE_SIZE="${IMAGE_SIZE:-40}"
+VIEWS="${VIEWS:-10}"
+
+python -m data.synthetic_scene --out "$DATA_PATH" --image-size "$IMAGE_SIZE" --views "$VIEWS" --test-views 2
+bash scripts/baseline.sh
+bash scripts/method.sh
+bash scripts/evaluate.sh checkpoints/gaussian_primitives/predictions.pt checkpoints/neural_primitives/predictions.pt

@@ -15,7 +15,12 @@
 
 ## Progress Log
 
-<!-- Write your progress here -->
+### [2026-05-27 00:00] - none
+- Read the paper and extracted the core representation and low-memory claim.
+- Implemented the method, baseline, data generator, evaluator, scripts, and
+  scoring schema.
+- Prepared the first compute job; results are not available yet, so no milestone
+  above `none` is claimed.
 
 ## Stop Justification
-- Completed at milestone `none`.
+- Not stopped.

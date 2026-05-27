@@ -17,4 +17,16 @@ set -e
 
 cd /home/user
 
-# TODO: run baseline
+DATA_PATH="${DATA_PATH:-data/generated/synthetic_views.pt}"
+STEPS="${STEPS:-1800}"
+BATCH_RAYS="${BATCH_RAYS:-4096}"
+GAUSSIAN_PRIMITIVES="${GAUSSIAN_PRIMITIVES:-70}"
+
+python -m baseline.train_gaussian \
+  --data "$DATA_PATH" \
+  --out checkpoints/gaussian_primitives \
+  --steps "$STEPS" \
+  --batch-rays "$BATCH_RAYS" \
+  --primitives "$GAUSSIAN_PRIMITIVES"
+
+bash scripts/evaluate.sh checkpoints/gaussian_primitives/predictions.pt
