@@ -30,5 +30,5 @@
 action: submit
 gpus: 1
 test: true
-milestone: none
-notes: "Retry after fixing synthetic camera generation. Expected to train Gaussian baseline and closed-form neural primitives, then write scoring/scores.json."
+milestone: method_runs
+notes: "Run corrected SH-color comparison with 30 Gaussian primitives vs 16 closed-form neural primitives for the low-memory core claim."

@@ -4,19 +4,19 @@
       "results": {
         "gaussian_primitives": {
           "closed_form_integral": 0.0,
-          "mae": 0.003197978250682354,
-          "mse": 0.00035559391835704446,
-          "param_count": 700.0,
-          "primitive_count": 70.0,
-          "psnr": 34.49045658111572
+          "mae": 0.008125394582748413,
+          "mse": 0.0017037518555298448,
+          "param_count": 1770.0,
+          "primitive_count": 30.0,
+          "psnr": 27.685935497283936
         },
         "neural_primitives": {
           "closed_form_integral": 1.0,
-          "mae": 0.006214057561010122,
-          "mse": 0.0010095348116010427,
-          "param_count": 648.0,
-          "primitive_count": 12.0,
-          "psnr": 29.958786964416504
+          "mae": 0.006800754927098751,
+          "mse": 0.001163681736215949,
+          "param_count": 1584.0,
+          "primitive_count": 16.0,
+          "psnr": 29.341657161712646
         }
       }
     }
