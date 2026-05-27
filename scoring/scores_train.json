@@ -3,12 +3,6 @@
     "slice": "train",
     "sources": [
       {
-        "experiment": "synthetic_low_memory",
-        "method": "gaussian_primitives",
-        "path": "checkpoints/gaussian_primitives/predictions.pt",
-        "slice": "train"
-      },
-      {
         "experiment": "network_width_ablation",
         "method": "neural_primitives_hidden4",
         "path": "checkpoints/network_width_ablation/neural_primitives_hidden4/predictions.pt",
@@ -18,12 +12,6 @@
         "experiment": "network_width_ablation",
         "method": "neural_primitives_hidden8",
         "path": "checkpoints/network_width_ablation/neural_primitives_hidden8/predictions.pt",
-        "slice": "train"
-      },
-      {
-        "experiment": "synthetic_low_memory",
-        "method": "neural_primitives",
-        "path": "checkpoints/neural_primitives/predictions.pt",
         "slice": "train"
       },
       {
