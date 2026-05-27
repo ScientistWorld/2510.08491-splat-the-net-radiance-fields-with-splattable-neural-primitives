@@ -3,4 +3,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Row-parity train/test split; 34 train metrics, 34 test metrics; largest PSNR gap about 0.45 dB and row-gradient ratios 0.91x-1.11x; no nulls or missing methods."
+notes: "Packaging audit: no external assets required; method and baseline scripts now regenerate missing synthetic data from tracked code."

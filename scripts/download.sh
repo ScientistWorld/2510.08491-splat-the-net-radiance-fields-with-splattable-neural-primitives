@@ -19,4 +19,4 @@ set -e
 cd /home/user
 
 mkdir -p data/downloads data/generated
-echo "No external downloads are required. The benchmark data is generated deterministically by data/synthetic_scene.py."
+echo "No external downloads are required. Synthetic benchmark data is generated deterministically by the run scripts when missing."
