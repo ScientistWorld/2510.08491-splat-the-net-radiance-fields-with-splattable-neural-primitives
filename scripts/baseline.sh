@@ -26,6 +26,7 @@ OUT="${OUT:-checkpoints/gaussian_primitives}"
 STEPS="${STEPS:-1800}"
 BATCH_RAYS="${BATCH_RAYS:-4096}"
 GAUSSIAN_PRIMITIVES="${GAUSSIAN_PRIMITIVES:-30}"
+LR="${LR:-2e-3}"
 
 if [ ! -e "$DATA_PATH" ]; then
   python -m data.synthetic_scene --out "$DATA_PATH" --image-size "$IMAGE_SIZE" --views "$VIEWS" --test-views 2 --ripple-scale "$RIPPLE_SCALE"
@@ -37,6 +38,7 @@ python -m baseline.train_gaussian \
   --experiment "$EXPERIMENT" \
   --steps "$STEPS" \
   --batch-rays "$BATCH_RAYS" \
-  --primitives "$GAUSSIAN_PRIMITIVES"
+  --primitives "$GAUSSIAN_PRIMITIVES" \
+  --lr "$LR"
 
 bash scripts/evaluate.sh "$OUT/predictions.pt"

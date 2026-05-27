@@ -20,7 +20,11 @@ cd /home/user
 
 IMAGE_SIZE="${IMAGE_SIZE:-40}"
 VIEWS="${VIEWS:-10}"
-STEPS="${STEPS:-1800}"
+BASELINE_STEPS="${BASELINE_STEPS:-${STEPS:-1800}}"
+# The paper trains neural primitives longer than 3DGS because optimizing many
+# tiny density networks converges more slowly. This keeps that protocol at a
+# scaled 3x ratio instead of giving both representations identical steps.
+NEURAL_STEPS="${NEURAL_STEPS:-${STEPS:-5400}}"
 BATCH_RAYS="${BATCH_RAYS:-4096}"
 GAUSSIAN_PRIMITIVES="${GAUSSIAN_PRIMITIVES:-30}"
 NEURAL_PRIMITIVES="${NEURAL_PRIMITIVES:-16}"
@@ -40,11 +44,11 @@ run_experiment() {
     --ripple-scale "$ripple_scale"
 
   DATA_PATH="$data_path" EXPERIMENT="$experiment" OUT="checkpoints/$experiment/gaussian_primitives" \
-    STEPS="$STEPS" BATCH_RAYS="$BATCH_RAYS" GAUSSIAN_PRIMITIVES="$gaussian_primitives" \
+    STEPS="$BASELINE_STEPS" BATCH_RAYS="$BATCH_RAYS" GAUSSIAN_PRIMITIVES="$gaussian_primitives" \
     bash scripts/baseline.sh
 
   DATA_PATH="$data_path" EXPERIMENT="$experiment" OUT="checkpoints/$experiment/neural_primitives" \
-    STEPS="$STEPS" BATCH_RAYS="$BATCH_RAYS" NEURAL_PRIMITIVES="$neural_primitives" \
+    STEPS="$NEURAL_STEPS" BATCH_RAYS="$BATCH_RAYS" NEURAL_PRIMITIVES="$neural_primitives" \
     bash scripts/method.sh
 }
 

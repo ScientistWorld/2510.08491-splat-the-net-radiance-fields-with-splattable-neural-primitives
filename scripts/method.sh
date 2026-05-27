@@ -22,6 +22,7 @@ NEURAL_PRIMITIVES="${NEURAL_PRIMITIVES:-16}"
 HIDDEN="${HIDDEN:-8}"
 OMEGA0="${OMEGA0:-30}"
 METHOD_NAME="${METHOD_NAME:-neural_primitives}"
+LR="${LR:-1e-3}"
 
 if [ ! -e "$DATA_PATH" ]; then
   python -m data.synthetic_scene --out "$DATA_PATH" --image-size "$IMAGE_SIZE" --views "$VIEWS" --test-views 2 --ripple-scale "$RIPPLE_SCALE"
@@ -36,6 +37,7 @@ python -m method.train \
   --primitives "$NEURAL_PRIMITIVES" \
   --hidden "$HIDDEN" \
   --omega0 "$OMEGA0" \
-  --method-name "$METHOD_NAME"
+  --method-name "$METHOD_NAME" \
+  --lr "$LR"
 
 bash scripts/evaluate.sh "$OUT/predictions.pt"

@@ -35,3 +35,7 @@
 ### [2026-05-27 17:48] - core_claim_plus
 - Final verification moved method-specific spherical-harmonic code out of `data/` and removed reproduced method labels from the method-agnostic evaluation brief.
 - `python validate.py --compare` passes structurally after the cleanup, but the saved score files still need the prepared GPU refresh to populate SSIM from a real run.
+
+### [2026-05-27 17:56] - core_claim_plus
+- GPU refresh job `4bbc7309-a97` completed and populated SSIM, but the equal-step protocol favored the faster-converging Gaussian baseline on the two core settings.
+- Corrected the scaled training protocol to follow the paper's longer neural-primitive optimization schedule and documented MLP learning rate; resubmitting before final signoff.

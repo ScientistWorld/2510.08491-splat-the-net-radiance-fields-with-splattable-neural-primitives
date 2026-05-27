@@ -3,4 +3,4 @@ action: submit
 gpus: 1
 test: true
 milestone: core_claim_plus
-notes: "Refresh canonical/train/test scores after SSIM scoring, L1+DSSIM training, and final verification cleanup."
+notes: "Refresh scores with corrected scaled protocol: longer neural-primitive optimization and paper MLP learning rate."

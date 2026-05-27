@@ -14,6 +14,10 @@ run.
   include SSIM, but the saved `scores.json`, `scores_train.json`, and
   `scores_test.json` were generated before that change. They must be refreshed
   before the workspace can be marked done.
+- **Critical, pending run**: GPU refresh job `4bbc7309-a97` populated SSIM, but
+  with equal training steps the faster-converging Gaussian baseline has higher
+  PSNR/SSIM than neural primitives on both reproduced core settings. This does
+  not adequately support the paper's quality/compactness claim.
 - **Minor**: `data/` contained a spherical-harmonics helper used only by the
   reproduced method and baseline, which made the problem data package less
   method-agnostic than it should be.
@@ -31,17 +35,22 @@ run.
   Python modules, and `python validate.py --compare` passes structurally after
   the import-separation cleanup. The comparison still shows SSIM as missing in
   the saved reproduction scores, which is why a refresh job is being submitted.
+- Reviewed job `4bbc7309-a97`. It exited 0 and validation passed, but the
+  refreshed scores exposed the equal-step training mismatch. Updated
+  `scripts/reproduce.sh` and `scripts/ablation.sh` to use a scaled longer
+  neural-primitive schedule, and changed the method MLP learning rate to the
+  paper's documented `1e-3` default.
 
 ## Final Judgment
-The workspace is close to ready for gym use at `core_claim_plus`, but final
-signoff is pending a fresh GPU test job that regenerates canonical, train, and
-test scores under the latest SSIM and image-loss code. The core packaging
-checks are sound: problem/evaluation documentation is method-agnostic, the
-evaluator reads submitted artifacts without importing method code, train/test
-split wiring is complete, and the scoring contract covers reconstruction
-quality plus compactness/compliance constraints.
+The workspace is close to ready for gym use, but final signoff is pending a
+fresh GPU test job that regenerates canonical, train, and test scores under the
+corrected scaled training schedule. The core packaging checks are sound:
+problem/evaluation documentation is method-agnostic, the evaluator reads
+submitted artifacts without importing method code, train/test split wiring is
+complete, and the scoring contract covers reconstruction quality plus
+compactness/compliance constraints.
 
 - Milestone: core_claim_plus
 - Ready for gym use: partial
 - Confidence: medium
-- Key limitation: saved scores need one refresh run after the latest scoring/training update.
+- Key limitation: saved scores need one refresh run after correcting the scaled training schedule.

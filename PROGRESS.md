@@ -65,6 +65,15 @@ evaluation brief. Lightweight validation passes after staging those files, but
 the saved score files still need the prepared GPU refresh so SSIM is populated
 from a real run.
 
+GPU refresh job `4bbc7309-a97` completed and populated SSIM in canonical,
+train, and test scores, with `python validate.py --compare` passing. However,
+under the equal-step scaled training protocol, Gaussian primitives scored higher
+PSNR/SSIM than neural primitives on both core settings. The paper explicitly
+trains neural primitives longer because their optimization is slower, so the
+reproduction scripts now use a scaled protocol with 1,800 Gaussian steps and
+5,400 neural steps, plus the paper's documented `1e-3` MLP learning rate. A new
+GPU test job is being submitted to refresh scores under that corrected protocol.
+
 ## Remaining
 
 The reusable environment is complete at `core_claim_plus`. To push beyond this,

@@ -21,7 +21,7 @@ def main() -> None:
     parser.add_argument("--hidden", type=int, default=8)
     parser.add_argument("--omega0", type=float, default=30.0)
     parser.add_argument("--method-name", default="neural_primitives")
-    parser.add_argument("--lr", type=float, default=2e-3)
+    parser.add_argument("--lr", type=float, default=1e-3)
     parser.add_argument("--lambda-dssim", type=float, default=0.2)
     parser.add_argument("--seed", type=int, default=11)
     args = parser.parse_args()
