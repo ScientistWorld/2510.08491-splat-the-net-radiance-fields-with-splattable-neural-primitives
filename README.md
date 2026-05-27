@@ -262,6 +262,32 @@ The script writes `scoring/scores.json`.
 
 </details>
 
+### Iteration 7: gpt-5.5 (packager)
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 3m | **GPU**: 0.0h
+- **Jobs**: 8 total (7 completed, 1 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-05-27 16:56] - core_claim
+- Verified the existing scaled reproduction result supports the central low-memory claim: neural primitives improve held-out PSNR over the Gaussian primitive baseline while using fewer primitives and parameters.
+- Extended the benchmark setup to submit an additional high-frequency procedural setting; milestone remains `core_claim` until that job completes successfully.
+
+### [2026-05-27 16:59] - core_claim
+- Continued audit after milestone reset to `method_runs`: confirmed the implementation is the paper's splattable neural primitive algorithm rather than a surrogate, and `eval/` remains method-independent.
+- Kept the restored milestone at `core_claim` based on the existing validated low-memory run; resubmitting the expanded job to test for `core_claim_plus`.
+
+### [2026-05-27 17:04] - core_claim_plus
+- Completed the expanded two-setting job. Neural primitives outperform Gaussian primitives on both `synthetic_low_memory` and `synthetic_high_frequency`.
+- Added a network-width ablation target to test the paper's secondary `N_sigma` expressivity claim in the next job.
+
+### [2026-05-27 17:16] - core_claim_plus
+- Completed the full reproduction script with the low-memory, high-frequency, and network-width ablation experiments; `python validate.py --compare` passes.
+- The width ablation is recorded as a scaled secondary test, but it does not support the paper's reported width trend here: hidden width 4 reached 28.80 dB and hidden width 8 reached 27.97 dB. Milestone remains `core_claim_plus` rather than `secondary_claims`.
+
+</details>
+
 
 ---
 
