@@ -18,3 +18,17 @@ Tests whether the evaluated method preserves the closed-form integration
 property central to the paper's rendering claim.
 - **Metric**: `closed_form_integral` (higher is better)
 - **Run**: `bash scripts/evaluate.sh <prediction artifacts>`
+
+## Primary: synthetic_high_frequency
+Tests held-out novel-view reconstruction on a more oscillatory procedural
+volume, preserving the paper's constrained-memory comparison while adding a
+second difficulty setting.
+- **Metric**: `psnr` (higher is better)
+- **Supporting metrics**: `mse` (lower is better)
+- **Run**: `bash scripts/evaluate.sh <prediction artifacts>`
+
+## Constraint: synthetic_high_frequency
+Tests the same compactness and closed-form integration constraints as the
+low-memory target.
+- **Metrics**: `primitive_count`, `param_count`, and `closed_form_integral`
+- **Run**: `bash scripts/evaluate.sh <prediction artifacts>`

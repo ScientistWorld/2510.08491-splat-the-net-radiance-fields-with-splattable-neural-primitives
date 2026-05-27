@@ -17,6 +17,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--data", default="data/generated/synthetic_views.pt")
     parser.add_argument("--out", default="checkpoints/gaussian_primitives")
+    parser.add_argument("--experiment", default="synthetic_low_memory")
     parser.add_argument("--steps", type=int, default=1800)
     parser.add_argument("--batch-rays", type=int, default=4096)
     parser.add_argument("--primitives", type=int, default=20)
@@ -57,7 +58,7 @@ def main() -> None:
             "pred_rgb": pred_rgb,
             "target_rgb": rgb[test_idx].detach().cpu(),
             "method": "gaussian_primitives",
-            "experiment": "synthetic_low_memory",
+            "experiment": args.experiment,
             "primitive_count": args.primitives,
             "param_count": model.param_count(),
             "uses_closed_form_integral": False,

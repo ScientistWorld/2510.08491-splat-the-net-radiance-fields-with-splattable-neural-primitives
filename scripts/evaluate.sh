@@ -25,12 +25,26 @@ set -e
 cd /home/user
 
 mkdir -p scoring
-DATA_PATH="${DATA_PATH:-data/generated/synthetic_views.pt}"
+DATA_PATH="${DATA_PATH:-}"
 
 if [ "$#" -eq 0 ]; then
-  inputs=(checkpoints/gaussian_primitives/predictions.pt checkpoints/neural_primitives/predictions.pt)
+  if [ -e checkpoints/synthetic_low_memory/gaussian_primitives/predictions.pt ] && \
+     [ -e checkpoints/synthetic_high_frequency/gaussian_primitives/predictions.pt ]; then
+    inputs=(
+      checkpoints/synthetic_low_memory/gaussian_primitives/predictions.pt
+      checkpoints/synthetic_low_memory/neural_primitives/predictions.pt
+      checkpoints/synthetic_high_frequency/gaussian_primitives/predictions.pt
+      checkpoints/synthetic_high_frequency/neural_primitives/predictions.pt
+    )
+  else
+    inputs=(checkpoints/gaussian_primitives/predictions.pt checkpoints/neural_primitives/predictions.pt)
+  fi
 else
   inputs=("$@")
 fi
 
-python -m eval.evaluate_predictions --inputs "${inputs[@]}" --data "$DATA_PATH" --out scoring/scores.json
+if [ -n "$DATA_PATH" ]; then
+  python -m eval.evaluate_predictions --inputs "${inputs[@]}" --data "$DATA_PATH" --out scoring/scores.json
+else
+  python -m eval.evaluate_predictions --inputs "${inputs[@]}" --out scoring/scores.json
+fi

@@ -18,11 +18,41 @@ set -e
 
 cd /home/user
 
-DATA_PATH="${DATA_PATH:-data/generated/synthetic_views.pt}"
 IMAGE_SIZE="${IMAGE_SIZE:-40}"
 VIEWS="${VIEWS:-10}"
+STEPS="${STEPS:-1800}"
+BATCH_RAYS="${BATCH_RAYS:-4096}"
+GAUSSIAN_PRIMITIVES="${GAUSSIAN_PRIMITIVES:-30}"
+NEURAL_PRIMITIVES="${NEURAL_PRIMITIVES:-16}"
 
-python -m data.synthetic_scene --out "$DATA_PATH" --image-size "$IMAGE_SIZE" --views "$VIEWS" --test-views 2
-bash scripts/baseline.sh
-bash scripts/method.sh
-bash scripts/evaluate.sh checkpoints/gaussian_primitives/predictions.pt checkpoints/neural_primitives/predictions.pt
+run_experiment() {
+  local experiment="$1"
+  local data_path="$2"
+  local ripple_scale="$3"
+  local gaussian_primitives="$4"
+  local neural_primitives="$5"
+
+  python -m data.synthetic_scene \
+    --out "$data_path" \
+    --image-size "$IMAGE_SIZE" \
+    --views "$VIEWS" \
+    --test-views 2 \
+    --ripple-scale "$ripple_scale"
+
+  DATA_PATH="$data_path" EXPERIMENT="$experiment" OUT="checkpoints/$experiment/gaussian_primitives" \
+    STEPS="$STEPS" BATCH_RAYS="$BATCH_RAYS" GAUSSIAN_PRIMITIVES="$gaussian_primitives" \
+    bash scripts/baseline.sh
+
+  DATA_PATH="$data_path" EXPERIMENT="$experiment" OUT="checkpoints/$experiment/neural_primitives" \
+    STEPS="$STEPS" BATCH_RAYS="$BATCH_RAYS" NEURAL_PRIMITIVES="$neural_primitives" \
+    bash scripts/method.sh
+}
+
+run_experiment synthetic_low_memory data/generated/synthetic_low_memory.pt 1.0 "$GAUSSIAN_PRIMITIVES" "$NEURAL_PRIMITIVES"
+run_experiment synthetic_high_frequency data/generated/synthetic_high_frequency.pt 1.8 36 18
+
+bash scripts/evaluate.sh \
+  checkpoints/synthetic_low_memory/gaussian_primitives/predictions.pt \
+  checkpoints/synthetic_low_memory/neural_primitives/predictions.pt \
+  checkpoints/synthetic_high_frequency/gaussian_primitives/predictions.pt \
+  checkpoints/synthetic_high_frequency/neural_primitives/predictions.pt

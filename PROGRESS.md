@@ -19,6 +19,12 @@ PSNR with 30 primitives and 1,770 parameters. The neural primitive method
 reached 28.45 dB PSNR with 16 primitives and 1,584 parameters, while preserving
 closed-form density integration.
 
+This turn adds a second planned setting, `synthetic_high_frequency`, which uses
+the same method and evaluation interface on a more oscillatory procedural
+volume. The next submitted job will regenerate both synthetic datasets, train
+the Gaussian and neural primitive models for both experiments, and rewrite
+`scoring/scores.json` with the expanded matrix.
+
 During continuation, `reference.json` was corrected to remove non-paper MAE
 reference values. Evaluation was hardened to load held-out targets from
 `data/generated/synthetic_views.pt` instead of trusting target tensors bundled
@@ -27,9 +33,9 @@ changes.
 
 ## Remaining
 
-The minimum reusable environment is complete at `core_claim`. Possible
-extensions are additional procedural scene difficulty settings or larger
-Blender-style synthetic scenes.
+The minimum reusable environment is complete at `core_claim`. The immediate
+extension is to confirm `synthetic_high_frequency` for `core_claim_plus`; larger
+Blender-style synthetic scenes remain a later extension.
 
 ## Issues
 

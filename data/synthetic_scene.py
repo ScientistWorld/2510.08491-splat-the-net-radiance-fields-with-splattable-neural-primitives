@@ -56,7 +56,7 @@ def make_rays(image_size: int, views: int, radius: float = 2.8, fov: float = 1.1
     }
 
 
-def procedural_field(points: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+def procedural_field(points: torch.Tensor, ripple_scale: float = 1.0) -> tuple[torch.Tensor, torch.Tensor]:
     centers = points.new_tensor(
         [
             [-0.38, -0.18, 0.02],
@@ -83,7 +83,9 @@ def procedural_field(points: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
     )
     diff = (points[:, None, :] - centers[None, :, :]) / scales[None, :, :]
     radial = torch.exp(-0.5 * (diff * diff).sum(dim=-1))
-    ripple = 0.55 + 0.45 * torch.cos(18.0 * points[:, :1] + 13.0 * points[:, 1:2] - 7.0 * points[:, 2:3])
+    ripple = 0.55 + 0.45 * torch.cos(
+        ripple_scale * (18.0 * points[:, :1] + 13.0 * points[:, 1:2] - 7.0 * points[:, 2:3])
+    )
     density_parts = 8.0 * radial * ripple.clamp_min(0.05)
     density = density_parts.sum(dim=-1)
     weighted_color = density_parts[..., None] * colors[None, :, :]
@@ -93,7 +95,7 @@ def procedural_field(points: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
     return density, color.clamp(0.0, 1.0)
 
 
-def render_reference(origins: torch.Tensor, dirs: torch.Tensor, samples: int = 160) -> torch.Tensor:
+def render_reference(origins: torch.Tensor, dirs: torch.Tensor, samples: int = 160, ripple_scale: float = 1.0) -> torch.Tensor:
     t_vals = torch.linspace(0.0, 5.0, samples, dtype=torch.float32)
     delta = t_vals[1] - t_vals[0]
     rgb_chunks = []
@@ -102,7 +104,7 @@ def render_reference(origins: torch.Tensor, dirs: torch.Tensor, samples: int = 1
         o = origins[start : start + chunk]
         d = dirs[start : start + chunk]
         pts = o[:, None, :] + t_vals[None, :, None] * d[:, None, :]
-        sigma, color = procedural_field(pts.reshape(-1, 3))
+        sigma, color = procedural_field(pts.reshape(-1, 3), ripple_scale=ripple_scale)
         sigma = sigma.reshape(o.shape[0], samples)
         color = color.reshape(o.shape[0], samples, 3)
         alpha = 1.0 - torch.exp(-sigma * delta)
@@ -118,13 +120,14 @@ def main() -> None:
     parser.add_argument("--image-size", type=int, default=40)
     parser.add_argument("--views", type=int, default=10)
     parser.add_argument("--test-views", type=int, default=2)
+    parser.add_argument("--ripple-scale", type=float, default=1.0)
     args = parser.parse_args()
     torch.manual_seed(7)
     rays = make_rays(args.image_size, args.views)
-    images = render_reference(rays["origins"], rays["dirs"])
+    images = render_reference(rays["origins"], rays["dirs"], ripple_scale=args.ripple_scale)
     holdout = torch.arange(args.views - args.test_views, args.views)
     split = torch.isin(rays["view_ids"], holdout)
-    payload = {**rays, "rgb": images, "test_mask": split, "train_mask": ~split}
+    payload = {**rays, "rgb": images, "test_mask": split, "train_mask": ~split, "ripple_scale": torch.tensor(args.ripple_scale)}
     args.out.parent.mkdir(parents=True, exist_ok=True)
     torch.save(payload, args.out)
 

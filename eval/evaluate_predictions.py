@@ -7,14 +7,21 @@ from pathlib import Path
 import torch
 
 
+DEFAULT_DATASETS = {
+    "synthetic_low_memory": Path("data/generated/synthetic_low_memory.pt"),
+    "synthetic_high_frequency": Path("data/generated/synthetic_high_frequency.pt"),
+}
+
+
 def load_targets(data_path: Path) -> torch.Tensor:
     data = torch.load(data_path, map_location="cpu")
     test_idx = torch.nonzero(data["test_mask"], as_tuple=False).squeeze(-1)
     return data["rgb"][test_idx].float().clamp(0.0, 1.0)
 
 
-def compute_metrics(path: Path, target: torch.Tensor) -> dict[str, float]:
-    payload = torch.load(path, map_location="cpu")
+def compute_metrics(path: Path, target: torch.Tensor, payload: dict | None = None) -> dict[str, float]:
+    if payload is None:
+        payload = torch.load(path, map_location="cpu")
     pred = payload["pred_rgb"].float().clamp(0.0, 1.0)
     if pred.shape != target.shape:
         raise ValueError(f"{path} predictions have shape {tuple(pred.shape)} but expected {tuple(target.shape)}")
@@ -32,15 +39,28 @@ def compute_metrics(path: Path, target: torch.Tensor) -> dict[str, float]:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--inputs", nargs="+", required=True)
-    parser.add_argument("--data", default="data/generated/synthetic_views.pt")
+    parser.add_argument("--data", default=None)
     parser.add_argument("--out", default="scoring/scores.json")
     args = parser.parse_args()
-    target = load_targets(Path(args.data))
-    results: dict[str, dict[str, dict[str, float]]] = {"experiments": {"synthetic_low_memory": {"results": {}}}}
-    for item in args.inputs:
-        path = Path(item)
-        payload = torch.load(path, map_location="cpu")
-        results["experiments"]["synthetic_low_memory"]["results"][payload["method"]] = compute_metrics(path, target)
+    loaded = [(Path(item), torch.load(item, map_location="cpu")) for item in args.inputs]
+    experiments = {payload.get("experiment", "synthetic_low_memory") for _, payload in loaded}
+    target_cache: dict[str, torch.Tensor] = {}
+    results: dict[str, dict[str, dict[str, float]]] = {"experiments": {}}
+    data_override = Path(args.data) if args.data else None
+    for path, payload in loaded:
+        experiment = payload.get("experiment", "synthetic_low_memory")
+        if experiment not in target_cache:
+            if data_override is not None and len(experiments) == 1:
+                data_path = data_override
+            else:
+                data_path = DEFAULT_DATASETS.get(experiment)
+                if data_path is None:
+                    raise ValueError(f"No default target dataset registered for experiment '{experiment}'")
+            target_cache[experiment] = load_targets(data_path)
+        results["experiments"].setdefault(experiment, {"results": {}})
+        results["experiments"][experiment]["results"][payload["method"]] = compute_metrics(
+            path, target_cache[experiment], payload
+        )
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(results, indent=2, sort_keys=True) + "\n")
