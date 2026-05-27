@@ -1,6 +1,6 @@
 # The system reads this file after the turn ends.
-action: submit
+action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Rerun split scoring after train evaluator canonicalizes duplicate checkpoint artifacts; regenerate clean train/test score metadata."
+notes: "Row-parity train/test split; 34 train metrics, 34 test metrics; largest PSNR gap about 0.45 dB and row-gradient ratios 0.91x-1.11x; no nulls or missing methods."

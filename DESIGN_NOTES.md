@@ -30,3 +30,11 @@
 - The train/test split is still within the paper reproduction's held-out views, not a new scene or time-shifted distribution. It detects row-level metric gaming but may not catch a method overfit to the synthetic scene family.
 - `scripts/evaluate.sh` is the legacy full-score entry point and was left untouched by this design-only pass. The split validation should use `scripts/evaluate_train.sh` and `scripts/evaluate_test.sh`.
 - The new detail metric may be correlated with MSE on very smooth scenes. It should be most useful on `synthetic_high_frequency`; the runner should watch for saturation or near-zero train/test gaps there.
+
+## Real-Run Validation
+
+- Ran `scripts/evaluate_train.sh` and `scripts/evaluate_test.sh` in job `1583ad5c-6e1` with `gpus: 0`; both exited successfully.
+- The final score files contain all three reference experiments, six experiment/method entries per split, and 34 non-null metric values per split.
+- Train and test source metadata now match exactly after canonicalizing duplicate checkpoint artifacts in the train evaluator.
+- PSNR train/test gaps are modest, with the largest absolute gap about 0.45 dB on the network-width ablation. The row-gradient metric changes by roughly 0.91x to 1.11x across slices, so it is not byte-identical or saturated.
+- The proposed neural-primitives entries remain ahead on PSNR in the two synthetic scene comparisons while preserving the representation-size and closed-form-integration constraint metrics.
