@@ -27,6 +27,10 @@ The original CUDA rasterizer and full datasets are not available from the paper
 markdown. This pass uses a PyTorch implementation of the same computational
 steps rather than a custom CUDA splatter.
 
+First GPU smoke job built the CUDA container and installed PyTorch successfully,
+but failed during synthetic data generation because `torch.cos` was called on a
+Python float camera angle. This is fixed in `data/synthetic_scene.py`.
+
 ## Deviations from Paper
 
 - The paper evaluates on Blender Synthetic, Mip-NeRF360, Tanks & Temples, and

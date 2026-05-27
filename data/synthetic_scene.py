@@ -8,6 +8,7 @@ baseline code consume only saved rays and images.
 from __future__ import annotations
 
 import argparse
+import math
 from pathlib import Path
 
 import torch
@@ -36,8 +37,8 @@ def make_rays(image_size: int, views: int, radius: float = 2.8, fov: float = 1.1
     )
     pixels = torch.stack([xs.reshape(-1), ys.reshape(-1)], dim=-1)
     for vid in range(views):
-        angle = 2.0 * torch.pi * vid / views
-        cam = torch.tensor([radius * torch.cos(angle), radius * torch.sin(angle), 0.65], dtype=torch.float32)
+        angle = 2.0 * math.pi * vid / views
+        cam = torch.tensor([radius * math.cos(angle), radius * math.sin(angle), 0.65], dtype=torch.float32)
         forward, right, up = look_at(cam)
         dirs = torch.nn.functional.normalize(
             forward[None, :] + fov * pixels[:, :1] * right[None, :] + fov * pixels[:, 1:] * up[None, :],

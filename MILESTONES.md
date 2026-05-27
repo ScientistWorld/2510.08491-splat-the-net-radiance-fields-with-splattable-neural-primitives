@@ -22,5 +22,10 @@
 - Prepared the first compute job; results are not available yet, so no milestone
   above `none` is claimed.
 
+### [2026-05-27 16:45] - none
+- First GPU smoke job successfully built the container and installed PyTorch.
+- Job failed before training due to a synthetic camera-generation type error.
+- Patched data generation and prepared a resubmission.
+
 ## Stop Justification
 - Not stopped.
