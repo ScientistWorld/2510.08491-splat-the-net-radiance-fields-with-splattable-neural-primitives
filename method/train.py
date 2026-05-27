@@ -34,7 +34,7 @@ def main() -> None:
             {"params": [model.centers], "lr": 1.6e-4},
             {"params": [model.log_scales], "lr": 5e-3},
             {"params": [model.raw_quat], "lr": 1e-3},
-            {"params": [model.color_logits], "lr": 2.5e-3},
+            {"params": [model.sh_coeffs], "lr": 2.5e-3},
             {"params": [model.w1, model.w2, model.b1, model.b2], "lr": args.lr},
         ]
     )
@@ -44,7 +44,7 @@ def main() -> None:
         idx = train_idx[torch.randint(0, train_idx.numel(), (args.batch_rays,), device=device)]
         pred = model(origins[idx], dirs[idx])
         mse = torch.mean((pred - rgb[idx]) ** 2)
-        scale_reg = 0.003 * (torch.nn.functional.softplus(model.log_scales).amax(dim=1) / torch.nn.functional.softplus(model.log_scales).amin(dim=1).clamp_min(1e-4)).mean()
+        scale_reg = 0.003 * model.log_scales.var(dim=1).mean()
         loss = mse + scale_reg
         opt.zero_grad(set_to_none=True)
         loss.backward()

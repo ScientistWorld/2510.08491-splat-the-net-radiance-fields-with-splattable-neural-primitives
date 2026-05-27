@@ -13,7 +13,7 @@ cd /home/user
 DATA_PATH="${DATA_PATH:-data/generated/synthetic_views.pt}"
 STEPS="${STEPS:-1800}"
 BATCH_RAYS="${BATCH_RAYS:-4096}"
-NEURAL_PRIMITIVES="${NEURAL_PRIMITIVES:-12}"
+NEURAL_PRIMITIVES="${NEURAL_PRIMITIVES:-16}"
 
 python -m method.train \
   --data "$DATA_PATH" \

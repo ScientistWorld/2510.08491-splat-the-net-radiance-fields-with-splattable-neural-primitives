@@ -10,16 +10,21 @@ evaluator are also implemented.
 
 ## Results
 
-No compute-node results yet. The next submitted job will generate the procedural
-view-synthesis data, train the Gaussian baseline and neural primitive method,
-write prediction artifacts, and evaluate them into `scoring/scores.json`.
+The first successful GPU run reached `method_runs`: both baseline and neural
+primitive training completed and wrote `scoring/scores.json`. The result did not
+support the core claim because the Gaussian baseline had higher held-out PSNR.
+That run also exposed a mismatch with the paper setup: color was RGB-only and
+the Gaussian baseline did not carry the paper-style SH/geometry parameter count.
+The next job uses SH color for both methods and a lower-memory primitive ratio
+closer to the paper's Table 1 comparison.
 
 ## Remaining
 
-Run the first GPU job. If the neural primitive method beats the Gaussian
-baseline on held-out PSNR while using fewer primitives and comparable or lower
-reported parameters, update the milestone to `core_claim`. If the method only
-runs or the result is weak, diagnose optimization settings and resubmit.
+Run the corrected SH-color GPU job. If the neural primitive method beats the
+Gaussian baseline on held-out PSNR while using fewer primitives and comparable
+or lower reported parameters, update the milestone to `core_claim`. If not,
+continue tuning the scene difficulty, initialization, and primitive budget while
+preserving the paper's computation.
 
 ## Issues
 
@@ -30,6 +35,10 @@ steps rather than a custom CUDA splatter.
 First GPU smoke job built the CUDA container and installed PyTorch successfully,
 but failed during synthetic data generation because `torch.cos` was called on a
 Python float camera angle. This is fixed in `data/synthetic_scene.py`.
+
+The first successful training run logged `NaN` for the neural loss due to the
+anisotropy regularizer. The image MSE stayed finite, but the regularizer has
+been replaced with a finite log-scale variance penalty.
 
 ## Deviations from Paper
 

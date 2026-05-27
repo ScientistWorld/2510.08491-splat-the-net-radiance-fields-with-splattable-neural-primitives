@@ -7,6 +7,8 @@ import math
 import torch
 from torch import nn
 
+from data.spherical_harmonics import sh_basis_degree3
+
 
 def psnr(mse: torch.Tensor) -> torch.Tensor:
     return -10.0 * torch.log10(mse.clamp_min(1e-10))
@@ -28,7 +30,9 @@ class NeuralPrimitiveScene(nn.Module):
         self.b1 = nn.Parameter(2.0 * math.pi * torch.rand(n_primitives, hidden))
         self.w2 = nn.Parameter(0.05 * torch.randn(n_primitives, hidden))
         self.b2 = nn.Parameter(torch.full((n_primitives,), 0.02))
-        self.color_logits = nn.Parameter(torch.randn(n_primitives, 3) * 0.15)
+        self.sh_coeffs = nn.Parameter(torch.zeros(n_primitives, 16, 3))
+        with torch.no_grad():
+            self.sh_coeffs[:, 0, :] = 0.5
 
     def rotation_matrices(self) -> torch.Tensor:
         q = torch.nn.functional.normalize(self.raw_quat, dim=-1)
@@ -83,7 +87,9 @@ class NeuralPrimitiveScene(nn.Module):
         depth = torch.where(hit, 0.5 * (t_in + t_out), torch.full_like(t_in, 1e6))
         order = torch.argsort(depth, dim=1)
         alpha = torch.gather(alpha, 1, order)
-        colors = torch.sigmoid(self.color_logits)[order]
+        sh = sh_basis_degree3(dirs)
+        all_colors = torch.sigmoid(torch.einsum("rb,pbc->rpc", sh, self.sh_coeffs))
+        colors = torch.gather(all_colors, 1, order[..., None].expand(-1, -1, 3))
         trans = torch.cumprod(torch.cat([torch.ones_like(alpha[:, :1]), 1.0 - alpha[:, :-1] + 1e-8], dim=1), dim=1)
         rgb = (trans[..., None] * alpha[..., None] * colors).sum(dim=1)
         return rgb.clamp(0.0, 1.0)

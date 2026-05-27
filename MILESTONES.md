@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: none**
+**Current: method_runs**
 
 <!-- Milestone levels (update "Current" above as you progress):
   none             — just started, no meaningful progress yet
@@ -26,6 +26,13 @@
 - First GPU smoke job successfully built the container and installed PyTorch.
 - Job failed before training due to a synthetic camera-generation type error.
 - Patched data generation and prepared a resubmission.
+
+### [2026-05-27 17:00] - method_runs
+- Gaussian baseline and closed-form neural primitive method both trained
+  end-to-end on the procedural view-synthesis benchmark.
+- Evaluation wrote `scoring/scores.json` and validation passed.
+- Core claim is not reached yet because the Gaussian baseline outperformed the
+  neural primitive method in this run.
 
 ## Stop Justification
 - Not stopped.

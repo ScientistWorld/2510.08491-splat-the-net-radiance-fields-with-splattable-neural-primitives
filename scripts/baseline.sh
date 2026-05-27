@@ -20,7 +20,7 @@ cd /home/user
 DATA_PATH="${DATA_PATH:-data/generated/synthetic_views.pt}"
 STEPS="${STEPS:-1800}"
 BATCH_RAYS="${BATCH_RAYS:-4096}"
-GAUSSIAN_PRIMITIVES="${GAUSSIAN_PRIMITIVES:-70}"
+GAUSSIAN_PRIMITIVES="${GAUSSIAN_PRIMITIVES:-30}"
 
 python -m baseline.train_gaussian \
   --data "$DATA_PATH" \

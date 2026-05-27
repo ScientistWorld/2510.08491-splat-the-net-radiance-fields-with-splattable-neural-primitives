@@ -13,12 +13,12 @@ set -e
 
 cd /home/user
 
-export STEPS="${STEPS:-2200}"
+export STEPS="${STEPS:-3000}"
 export BATCH_RAYS="${BATCH_RAYS:-4096}"
 export IMAGE_SIZE="${IMAGE_SIZE:-40}"
 export VIEWS="${VIEWS:-10}"
-export GAUSSIAN_PRIMITIVES="${GAUSSIAN_PRIMITIVES:-70}"
-export NEURAL_PRIMITIVES="${NEURAL_PRIMITIVES:-12}"
+export GAUSSIAN_PRIMITIVES="${GAUSSIAN_PRIMITIVES:-30}"
+export NEURAL_PRIMITIVES="${NEURAL_PRIMITIVES:-16}"
 
 bash scripts/reproduce.sh
 python validate.py --compare

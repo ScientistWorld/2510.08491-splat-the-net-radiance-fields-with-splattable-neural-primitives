@@ -5,6 +5,8 @@ import math
 import torch
 from torch import nn
 
+from data.spherical_harmonics import sh_basis_degree3
+
 
 class GaussianPrimitiveScene(nn.Module):
     def __init__(self, n_primitives: int = 20) -> None:
@@ -14,8 +16,11 @@ class GaussianPrimitiveScene(nn.Module):
         grid = torch.stack(torch.meshgrid(*(torch.linspace(-0.6, 0.6, side),) * 3, indexing="ij"), dim=-1).reshape(-1, 3)
         self.centers = nn.Parameter(grid[:n_primitives] + 0.03 * torch.randn(n_primitives, 3))
         self.log_scales = nn.Parameter(torch.full((n_primitives, 3), -1.05))
+        self.raw_quat = nn.Parameter(torch.tensor([[1.0, 0.0, 0.0, 0.0]]).repeat(n_primitives, 1))
         self.density_logits = nn.Parameter(torch.zeros(n_primitives))
-        self.color_logits = nn.Parameter(torch.randn(n_primitives, 3) * 0.15)
+        self.sh_coeffs = nn.Parameter(torch.zeros(n_primitives, 16, 3))
+        with torch.no_grad():
+            self.sh_coeffs[:, 0, :] = 0.5
 
     def forward(self, origins: torch.Tensor, dirs: torch.Tensor) -> torch.Tensor:
         scales = torch.nn.functional.softplus(self.log_scales) + 0.03
@@ -31,7 +36,9 @@ class GaussianPrimitiveScene(nn.Module):
         alpha = 1.0 - torch.exp(-integral.clamp_min(0.0))
         order = torch.argsort(t_mean, dim=1)
         alpha = torch.gather(alpha, 1, order)
-        colors = torch.sigmoid(self.color_logits)[order]
+        sh = sh_basis_degree3(dirs)
+        all_colors = torch.sigmoid(torch.einsum("rb,pbc->rpc", sh, self.sh_coeffs))
+        colors = torch.gather(all_colors, 1, order[..., None].expand(-1, -1, 3))
         trans = torch.cumprod(torch.cat([torch.ones_like(alpha[:, :1]), 1.0 - alpha[:, :-1] + 1e-8], dim=1), dim=1)
         return (trans[..., None] * alpha[..., None] * colors).sum(dim=1).clamp(0.0, 1.0)
 

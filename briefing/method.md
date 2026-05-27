@@ -33,10 +33,11 @@ front-to-back alpha compositing.
 
 The reproduction in `method/` implements this computation in PyTorch: ellipsoid
 intersection, normalized local primitive coordinates, the cosine-network
-antiderivative, opacity conversion, and front-to-back compositing. It trains the
-primitive geometry, density-network parameters, and color parameters using Adam.
-The baseline in `baseline/` implements analytic Gaussian primitives for the same
-ray/color artifact format.
+antiderivative, opacity conversion, spherical-harmonic color, and front-to-back
+compositing. It trains the primitive geometry, density-network parameters, and
+color parameters using Adam. The baseline in `baseline/` implements analytic
+Gaussian primitives with the same spherical-harmonic color basis and artifact
+format.
 
 Default paper settings captured in the implementation are `N_sigma=8`,
 `omega0=30`, separate learning rates for geometry/color/MLP parameters, and a
