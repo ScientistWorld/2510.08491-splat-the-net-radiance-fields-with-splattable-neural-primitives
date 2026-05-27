@@ -32,3 +32,10 @@ Tests the same compactness and closed-form integration constraints as the
 low-memory target.
 - **Metrics**: `primitive_count`, `param_count`, and `closed_form_integral`
 - **Run**: `bash scripts/evaluate.sh <prediction artifacts>`
+
+## Secondary: network_width_ablation
+Tests the paper's claim that increasing the neural density hidden width improves
+expressivity, balanced against memory.
+- **Metric**: `psnr` (higher is better)
+- **Constraint metrics**: `memory_mb` and `closed_form_integral`
+- **Run**: `bash scripts/ablation.sh`

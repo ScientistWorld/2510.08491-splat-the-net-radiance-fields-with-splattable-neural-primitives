@@ -12,3 +12,9 @@ Repeats the compact novel-view synthesis test on a procedural scene with
 higher-frequency density variation. This gives future agents a second setting
 where improvements must hold beyond the easiest scaled benchmark while still
 respecting representation-size constraints.
+
+## network_width_ablation
+Checks whether the compact neural primitive benefits from a wider internal
+density field on the same held-out view-synthesis task. The experiment is meant
+to expose the quality/memory trade-off of the primitive's neural component,
+rather than reward larger scenes or more primitives.

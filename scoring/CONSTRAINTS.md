@@ -12,6 +12,8 @@ Report the actual `primitive_count` and `param_count` for every submitted
 artifact. Increasing capacity is allowed only if the score pays the documented
 constraint penalty through these metrics; hiding parameters outside the reported
 artifact is not allowed.
+For the width ablation, report memory from the actual stored parameter count
+rather than claiming the full-scale paper memory budget.
 
 ## Evaluation Artifact
 Evaluation must consume saved predictions in the same artifact format used by

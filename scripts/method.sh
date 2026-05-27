@@ -16,6 +16,9 @@ OUT="${OUT:-checkpoints/neural_primitives}"
 STEPS="${STEPS:-1800}"
 BATCH_RAYS="${BATCH_RAYS:-4096}"
 NEURAL_PRIMITIVES="${NEURAL_PRIMITIVES:-16}"
+HIDDEN="${HIDDEN:-8}"
+OMEGA0="${OMEGA0:-30}"
+METHOD_NAME="${METHOD_NAME:-neural_primitives}"
 
 python -m method.train \
   --data "$DATA_PATH" \
@@ -24,6 +27,8 @@ python -m method.train \
   --steps "$STEPS" \
   --batch-rays "$BATCH_RAYS" \
   --primitives "$NEURAL_PRIMITIVES" \
-  --hidden 8
+  --hidden "$HIDDEN" \
+  --omega0 "$OMEGA0" \
+  --method-name "$METHOD_NAME"
 
 bash scripts/evaluate.sh "$OUT/predictions.pt"

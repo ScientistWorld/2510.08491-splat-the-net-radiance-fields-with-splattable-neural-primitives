@@ -50,9 +50,12 @@ run_experiment() {
 
 run_experiment synthetic_low_memory data/generated/synthetic_low_memory.pt 1.0 "$GAUSSIAN_PRIMITIVES" "$NEURAL_PRIMITIVES"
 run_experiment synthetic_high_frequency data/generated/synthetic_high_frequency.pt 1.8 36 18
+bash scripts/ablation.sh
 
 bash scripts/evaluate.sh \
   checkpoints/synthetic_low_memory/gaussian_primitives/predictions.pt \
   checkpoints/synthetic_low_memory/neural_primitives/predictions.pt \
   checkpoints/synthetic_high_frequency/gaussian_primitives/predictions.pt \
-  checkpoints/synthetic_high_frequency/neural_primitives/predictions.pt
+  checkpoints/synthetic_high_frequency/neural_primitives/predictions.pt \
+  checkpoints/network_width_ablation/neural_primitives_hidden4/predictions.pt \
+  checkpoints/network_width_ablation/neural_primitives_hidden8/predictions.pt

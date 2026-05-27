@@ -2,7 +2,7 @@
   "experiments": {
     "synthetic_low_memory": {
       "description": "Synthetic NeRF low-memory comparison from Table 1 at the 0.1 MB budget; reproduced here on a procedural scaled scene.",
-      "weight": 0.65,
+      "weight": 0.55,
       "primary_metric": "psnr",
       "metrics": {
         "psnr": {"higher_is_better": true, "coefficient": 1.0},
@@ -32,7 +32,7 @@
     },
     "synthetic_high_frequency": {
       "description": "Synthetic NeRF constrained-memory comparison from Table 1 at the 0.4 MB budget; reproduced here on a higher-frequency procedural scaled scene.",
-      "weight": 0.35,
+      "weight": 0.30,
       "primary_metric": "psnr",
       "metrics": {
         "psnr": {"higher_is_better": true, "coefficient": 1.0},
@@ -56,6 +56,33 @@
           "mse": 0.0017,
           "primitive_count": 1000,
           "param_count": 99000,
+          "closed_form_integral": 1
+        }
+      }
+    },
+    "network_width_ablation": {
+      "description": "Ablation of neural density hidden width from Table 3 at omega0=30; reproduced on the low-memory procedural scene.",
+      "weight": 0.15,
+      "primary_metric": "psnr",
+      "metrics": {
+        "psnr": {"higher_is_better": true, "coefficient": 1.0},
+        "mse": {"higher_is_better": false, "coefficient": -0.5},
+        "memory_mb": {"higher_is_better": false, "coefficient": -0.2},
+        "closed_form_integral": {"higher_is_better": true, "coefficient": 0.1}
+      },
+      "results": {
+        "neural_primitives_hidden4": {
+          "type": "proposed",
+          "psnr": 27.33,
+          "mse": 0.00185,
+          "memory_mb": 73,
+          "closed_form_integral": 1
+        },
+        "neural_primitives_hidden8": {
+          "type": "proposed",
+          "psnr": 27.54,
+          "mse": 0.00176,
+          "memory_mb": 92,
           "closed_form_integral": 1
         }
       }

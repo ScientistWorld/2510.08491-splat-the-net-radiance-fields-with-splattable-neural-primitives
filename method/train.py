@@ -18,6 +18,8 @@ def main() -> None:
     parser.add_argument("--batch-rays", type=int, default=4096)
     parser.add_argument("--primitives", type=int, default=12)
     parser.add_argument("--hidden", type=int, default=8)
+    parser.add_argument("--omega0", type=float, default=30.0)
+    parser.add_argument("--method-name", default="neural_primitives")
     parser.add_argument("--lr", type=float, default=2e-3)
     parser.add_argument("--seed", type=int, default=11)
     args = parser.parse_args()
@@ -29,7 +31,7 @@ def main() -> None:
     rgb = data["rgb"].to(device)
     train_idx = torch.nonzero(data["train_mask"], as_tuple=False).squeeze(-1).to(device)
     test_idx = torch.nonzero(data["test_mask"], as_tuple=False).squeeze(-1).to(device)
-    model = NeuralPrimitiveScene(args.primitives, args.hidden).to(device)
+    model = NeuralPrimitiveScene(args.primitives, args.hidden, args.omega0).to(device)
     opt = torch.optim.Adam(
         [
             {"params": [model.centers], "lr": 1.6e-4},
@@ -68,12 +70,13 @@ def main() -> None:
         {
             "pred_rgb": pred_rgb,
             "target_rgb": rgb[test_idx].detach().cpu(),
-            "method": "neural_primitives",
+            "method": args.method_name,
             "experiment": args.experiment,
             "primitive_count": args.primitives,
             "param_count": model.param_count(),
             "uses_closed_form_integral": True,
             "hidden": args.hidden,
+            "omega0": args.omega0,
         },
         out_dir / "predictions.pt",
     )

@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -11,3 +11,7 @@
 ### [2026-05-27 16:59] - core_claim
 - Continued audit after milestone reset to `method_runs`: confirmed the implementation is the paper's splattable neural primitive algorithm rather than a surrogate, and `eval/` remains method-independent.
 - Kept the restored milestone at `core_claim` based on the existing validated low-memory run; resubmitting the expanded job to test for `core_claim_plus`.
+
+### [2026-05-27 17:04] - core_claim_plus
+- Completed the expanded two-setting job. Neural primitives outperform Gaussian primitives on both `synthetic_low_memory` and `synthetic_high_frequency`.
+- Added a network-width ablation target to test the paper's secondary `N_sigma` expressivity claim in the next job.

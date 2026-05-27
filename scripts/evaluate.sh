@@ -29,7 +29,18 @@ DATA_PATH="${DATA_PATH:-}"
 
 if [ "$#" -eq 0 ]; then
   if [ -e checkpoints/synthetic_low_memory/gaussian_primitives/predictions.pt ] && \
-     [ -e checkpoints/synthetic_high_frequency/gaussian_primitives/predictions.pt ]; then
+     [ -e checkpoints/synthetic_high_frequency/gaussian_primitives/predictions.pt ] && \
+     [ -e checkpoints/network_width_ablation/neural_primitives_hidden4/predictions.pt ]; then
+    inputs=(
+      checkpoints/synthetic_low_memory/gaussian_primitives/predictions.pt
+      checkpoints/synthetic_low_memory/neural_primitives/predictions.pt
+      checkpoints/synthetic_high_frequency/gaussian_primitives/predictions.pt
+      checkpoints/synthetic_high_frequency/neural_primitives/predictions.pt
+      checkpoints/network_width_ablation/neural_primitives_hidden4/predictions.pt
+      checkpoints/network_width_ablation/neural_primitives_hidden8/predictions.pt
+    )
+  elif [ -e checkpoints/synthetic_low_memory/gaussian_primitives/predictions.pt ] && \
+       [ -e checkpoints/synthetic_high_frequency/gaussian_primitives/predictions.pt ]; then
     inputs=(
       checkpoints/synthetic_low_memory/gaussian_primitives/predictions.pt
       checkpoints/synthetic_low_memory/neural_primitives/predictions.pt

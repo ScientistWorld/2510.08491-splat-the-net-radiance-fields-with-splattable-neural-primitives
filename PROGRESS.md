@@ -24,11 +24,14 @@ PSNR with 30 primitives and 1,770 parameters. The neural primitive method
 reached 28.45 dB PSNR with 16 primitives and 1,584 parameters, while preserving
 closed-form density integration.
 
-This turn adds a second planned setting, `synthetic_high_frequency`, which uses
-the same method and evaluation interface on a more oscillatory procedural
-volume. The next submitted job will regenerate both synthetic datasets, train
-the Gaussian and neural primitive models for both experiments, and rewrite
-`scoring/scores.json` with the expanded matrix.
+The expanded GPU test job added `synthetic_high_frequency`. The Gaussian
+baseline reached 27.65 dB PSNR with 36 primitives and 2,124 parameters. The
+neural primitive method reached 27.94 dB PSNR with 18 primitives and 1,782
+parameters. This supports `core_claim_plus`: the paper's compactness/quality
+claim holds on a second procedural setting.
+
+The next job targets a secondary claim from the paper's network-configuration
+ablation by comparing hidden widths 4 and 8 at `omega0=30`.
 
 During continuation, `reference.json` was corrected to remove non-paper MAE
 reference values. Evaluation was hardened to load held-out targets from
@@ -41,9 +44,9 @@ both `synthetic_low_memory` and `synthetic_high_frequency`.
 
 ## Remaining
 
-The minimum reusable environment is complete at `core_claim`. The immediate
-extension is to confirm `synthetic_high_frequency` for `core_claim_plus`; larger
-Blender-style synthetic scenes remain a later extension.
+The reusable environment is complete at `core_claim_plus`. The immediate
+extension is to confirm the network-width ablation for `secondary_claims`;
+larger Blender-style synthetic scenes remain a later extension.
 
 ## Issues
 
