@@ -3,13 +3,15 @@ set -e
 
 cd /home/user
 
-IMAGE_SIZE=40 \
-VIEWS=10 \
-STEPS=1800 \
-ABLATION_STEPS=2400 \
-BATCH_RAYS=4096 \
-GAUSSIAN_PRIMITIVES=30 \
-NEURAL_PRIMITIVES=16 \
-bash scripts/reproduce.sh
+bash scripts/evaluate.sh \
+  checkpoints/synthetic_low_memory/gaussian_primitives/predictions.pt \
+  checkpoints/synthetic_low_memory/neural_primitives/predictions.pt \
+  checkpoints/synthetic_high_frequency/gaussian_primitives/predictions.pt \
+  checkpoints/synthetic_high_frequency/neural_primitives/predictions.pt \
+  checkpoints/network_width_ablation/neural_primitives_hidden4/predictions.pt \
+  checkpoints/network_width_ablation/neural_primitives_hidden8/predictions.pt
+
+bash scripts/evaluate_train.sh
+bash scripts/evaluate_test.sh
 
 python validate.py --compare

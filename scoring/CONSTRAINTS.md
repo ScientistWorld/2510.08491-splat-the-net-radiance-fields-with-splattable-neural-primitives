@@ -20,8 +20,16 @@ Evaluation must consume saved predictions in the same artifact format used by
 `scripts/evaluate.sh`. Do not edit `eval/` to import a specific method or rerun a
 method internally.
 
+## Compliance Fields
+The `closed_form_integral` value is a declared compliance field. Set it to `1`
+only when the submitted renderer computes the evaluated line integrals directly
+from its representation without sampling-based ray marching at evaluation time.
+False declarations violate the benchmark even though the evaluator cannot infer
+this property from RGB predictions alone.
+
 ## Compliance Checklist
 - [ ] Used the generated experiment training split only for training.
 - [ ] Did not train on held-out target colors.
 - [ ] Reported actual primitive and parameter counts.
+- [ ] Reported the `closed_form_integral` compliance field accurately.
 - [ ] `scripts/evaluate.sh` scores saved predictions rather than rerunning the method.

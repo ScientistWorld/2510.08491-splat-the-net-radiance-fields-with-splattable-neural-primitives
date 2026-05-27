@@ -1,6 +1,6 @@
 # The system reads this file after the turn ends.
 action: submit
-gpus: 1
-test: false
+gpus: 0
+test: true
 milestone: core_claim_plus
-notes: "Rerun the full scaled reproduction after fixing evaluator metric coverage and Gaussian baseline rotations; refresh scores.json and validate."
+notes: "CPU verification job to regenerate scores.json with row_gradient_mse, refresh train/test scores, and run validate.py --compare."

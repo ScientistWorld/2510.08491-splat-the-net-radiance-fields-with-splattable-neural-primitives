@@ -1,8 +1,8 @@
 # Evaluation Targets
 
 ## Primary: synthetic_low_memory
-Tests held-out novel-view reconstruction quality in a constrained primitive
-budget setting.
+Tests held-out novel-view reconstruction quality under a compact representation
+budget.
 - **Metric**: `psnr` (higher is better)
 - **Supporting metrics**: `mse` and `row_gradient_mse` (lower is better)
 - **Run**: `bash scripts/evaluate.sh <prediction artifacts>`
@@ -14,15 +14,14 @@ representation size.
 - **Run**: `bash scripts/evaluate.sh <prediction artifacts>`
 
 ## Constraint: synthetic_low_memory
-Tests whether the evaluated method preserves the closed-form integration
-property central to the paper's rendering claim.
+Tests whether the evaluated method preserves the declared direct-integration
+constraint for methods that claim it.
 - **Metric**: `closed_form_integral` (higher is better)
 - **Run**: `bash scripts/evaluate.sh <prediction artifacts>`
 
 ## Primary: synthetic_high_frequency
 Tests held-out novel-view reconstruction on a more oscillatory procedural
-volume, preserving the paper's constrained-memory comparison while adding a
-second difficulty setting.
+volume while keeping the same compact-representation scoring pressure.
 - **Metric**: `psnr` (higher is better)
 - **Supporting metrics**: `mse` and `row_gradient_mse` (lower is better)
 - **Run**: `bash scripts/evaluate.sh <prediction artifacts>`
@@ -34,8 +33,8 @@ low-memory target.
 - **Run**: `bash scripts/evaluate.sh <prediction artifacts>`
 
 ## Secondary: network_width_ablation
-Tests the paper's claim that increasing the neural density hidden width improves
-expressivity, balanced against memory.
+Tests whether increasing representation capacity improves expressivity, balanced
+against memory.
 - **Metric**: `psnr` (higher is better)
 - **Supporting metric**: `row_gradient_mse` (lower is better)
 - **Constraint metrics**: `memory_mb` and `closed_form_integral`

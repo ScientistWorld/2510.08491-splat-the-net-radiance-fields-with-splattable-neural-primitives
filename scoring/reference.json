@@ -2,6 +2,7 @@
   "experiments": {
     "synthetic_low_memory": {
       "description": "Synthetic NeRF low-memory comparison from Table 1 at the 0.1 MB budget; reproduced here on a procedural scaled scene.",
+      "notes": "PSNR values are from the paper's Synthetic NeRF Table 1 at the 0.1 MB memory budget. MSE values are derived on the same normalized-RGB scale for comparison. The procedural reproduction uses much smaller actual representation and parameter counts; row_gradient_mse is a benchmark-local metric with no paper-reported value.",
       "weight": 0.55,
       "primary_metric": "psnr",
       "metrics": {
@@ -33,6 +34,7 @@
     },
     "synthetic_high_frequency": {
       "description": "Synthetic NeRF constrained-memory comparison from Table 1 at the 0.4 MB budget; reproduced here on a higher-frequency procedural scaled scene.",
+      "notes": "PSNR values are from the paper's Synthetic NeRF Table 1 at the 0.4 MB memory budget. MSE values are derived on the same normalized-RGB scale for comparison. The high-frequency procedural scene is a scaled replacement benchmark; row_gradient_mse is a benchmark-local metric with no paper-reported value.",
       "weight": 0.30,
       "primary_metric": "psnr",
       "metrics": {
@@ -64,6 +66,7 @@
     },
     "network_width_ablation": {
       "description": "Ablation of neural density hidden width from Table 3 at omega0=30; reproduced on the low-memory procedural scene.",
+      "notes": "PSNR and memory values are from the paper's Table 3 at omega0=30 for N_sigma 4 and 8. The procedural reproduction reports actual float32 parameter memory in scores.json, and row_gradient_mse is benchmark-local with no paper-reported value.",
       "weight": 0.15,
       "primary_metric": "psnr",
       "metrics": {

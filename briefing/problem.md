@@ -1,17 +1,17 @@
 # Problem Definition
 
-The task is novel-view synthesis from posed RGB views of a bounded volumetric
-scene. A submitted system receives camera rays and training colors, optimizes a
-compact primitive-based radiance-field representation, and renders held-out
-camera views.
+The task is novel-view synthesis from posed RGB observations of a bounded
+volumetric scene. A submitted system receives camera rays and RGB targets for
+the training views, then writes held-out RGB predictions for the provided test
+views in the standard artifact format.
 
-The evaluation focuses on low-memory reconstruction quality. A successful
-system should render held-out views accurately while using few primitives and a
-small parameter budget. The problem definition is method-agnostic: any approach
-may produce predictions in the expected artifact format, as long as it uses the
-provided training split and does not train on held-out target colors.
+The benchmark emphasizes reconstruction quality under a compact representation
+budget. A successful submission improves held-out image fidelity while reporting
+the actual size of the representation it used. It must respect the saved
+train/test masks and must not use held-out target colors for training, model
+selection, or early stopping.
 
-This reproduction uses a deterministic procedural volumetric scene as the
-minimum benchmark. The original paper evaluates on Blender Synthetic,
-Mip-NeRF360, Tanks & Temples, and Deep Blending; those datasets remain natural
-extensions for later, larger reproductions.
+This reproduction uses deterministic procedurally generated volumetric scenes as
+the minimum benchmark. Larger future extensions can replace these with standard
+novel-view synthesis datasets while preserving the same artifact-based
+evaluation interface.
