@@ -11,6 +11,11 @@ baseline and artifact-only evaluator are also implemented. A continuation audit
 confirmed the method code is recognizable as the paper's splattable neural
 primitive algorithm and not a surrogate.
 
+The latest continuation audit rechecked this after the external milestone reset
+to `method_runs`. The existing low-memory result remains sufficient for
+`core_claim`; the expanded two-experiment run has not yet produced new
+artifacts in this workspace and is being resubmitted.
+
 ## Results
 
 The final SH-color GPU run supports the scaled core claim. On the procedural
@@ -30,6 +35,9 @@ reference values. Evaluation was hardened to load held-out targets from
 `data/generated/synthetic_views.pt` instead of trusting target tensors bundled
 inside prediction artifacts. `python validate.py --compare` passes after these
 changes.
+
+Audit fix: `scoring/CONSTRAINTS.md` now applies the train/held-out split rule to
+both `synthetic_low_memory` and `synthetic_high_frequency`.
 
 ## Remaining
 
