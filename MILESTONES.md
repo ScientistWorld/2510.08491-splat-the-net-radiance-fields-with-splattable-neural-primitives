@@ -49,6 +49,4 @@
   constraints.
 
 ## Stop Justification
-- Stopping at `core_claim`: the reusable environment, baseline, method,
-  evaluator, reference, and final scores are packaged. Further work would expand
-  to more scenes rather than fix a correctness gap in the core reproduction.
+- Completed at milestone `core_claim`.
