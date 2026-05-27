@@ -59,6 +59,12 @@ whole rendered training views instead of ray-sampled MSE. The evaluator and
 reference scoring now include SSIM for the Synthetic NeRF-style experiments.
 A fresh GPU job has been prepared to regenerate canonical scores with this loss.
 
+Final verification cleanup moved method-specific spherical-harmonic basis code
+out of `data/` and removed reproduced method labels from the method-agnostic
+evaluation brief. Lightweight validation passes after staging those files, but
+the saved score files still need the prepared GPU refresh so SSIM is populated
+from a real run.
+
 ## Remaining
 
 The reusable environment is complete at `core_claim_plus`. To push beyond this,

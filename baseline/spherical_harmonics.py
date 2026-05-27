@@ -1,4 +1,4 @@
-"""Real spherical-harmonic basis used by primitive color fields."""
+"""Real spherical-harmonic basis for the Gaussian baseline."""
 
 from __future__ import annotations
 
@@ -6,12 +6,6 @@ import torch
 
 
 def sh_basis_degree3(dirs: torch.Tensor) -> torch.Tensor:
-    """Return 16 real SH-like basis values for normalized directions.
-
-    The constants are the common 3DGS basis normalization factors. This shared
-    utility keeps method and baseline preprocessing consistent without putting
-    evaluation code in the method package.
-    """
     d = torch.nn.functional.normalize(dirs, dim=-1)
     x, y, z = d.unbind(dim=-1)
     return torch.stack(

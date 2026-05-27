@@ -5,7 +5,7 @@ import math
 import torch
 from torch import nn
 
-from data.spherical_harmonics import sh_basis_degree3
+from baseline.spherical_harmonics import sh_basis_degree3
 
 
 class GaussianPrimitiveScene(nn.Module):

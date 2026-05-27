@@ -7,7 +7,7 @@ import math
 import torch
 from torch import nn
 
-from data.spherical_harmonics import sh_basis_degree3
+from method.spherical_harmonics import sh_basis_degree3
 
 
 def psnr(mse: torch.Tensor) -> torch.Tensor:

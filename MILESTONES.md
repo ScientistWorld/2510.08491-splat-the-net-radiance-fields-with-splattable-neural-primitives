@@ -31,3 +31,7 @@
 ### [2026-05-27 17:43] - core_claim_plus
 - Tightened the scaled reproduction protocol before final signoff: method and baseline training now use the paper-style 3DGS image loss, `(1 - lambda) L1 + lambda DSSIM`, on whole rendered training views.
 - Added SSIM to the held-out evaluator and Synthetic NeRF reference metrics. Submitting a fresh GPU reproduction job to regenerate scores under the corrected protocol; milestone remains `core_claim_plus` until results are refreshed.
+
+### [2026-05-27 17:48] - core_claim_plus
+- Final verification moved method-specific spherical-harmonic code out of `data/` and removed reproduced method labels from the method-agnostic evaluation brief.
+- `python validate.py --compare` passes structurally after the cleanup, but the saved score files still need the prepared GPU refresh to populate SSIM from a real run.

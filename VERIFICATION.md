@@ -1,45 +1,47 @@
 # Verification Report
 
 ## Initial Assessment
-The workspace was at `core_claim_plus` with working method, baseline, data,
-evaluation, train/test split artifacts, and documentation. The claimed milestone
-appears plausible based on the saved artifacts: the proposed method outperforms
-the baseline on the two reproduced reconstruction settings while preserving the
-declared compactness and direct-integration constraints.
+The workspace was at `core_claim_plus` with a recognizable implementation of
+the paper's algorithm, a Gaussian baseline, reusable artifact-based evaluation,
+train/test split artifacts, and documentation. The claimed milestone is
+supported by the latest completed score files, but the most recent committed
+method/evaluator update added SSIM scoring and a paper-style image loss without
+regenerating the score files, so final signoff requires a fresh container-side
+run.
 
 ## Issues Found
-- **Minor**: `briefing/problem.md`, `briefing/evaluation.md`, and
-  `scoring/EXPERIMENTS.md` leaked details of the reproduced method into files
-  that must be safe for from-scratch scientist agents.
-- **Minor**: `scoring/reference.json` mixed paper-reported values, derived
-  values, and benchmark-local metrics without explicit notes explaining which
-  were which.
-- **Resolved critical**: the evaluator now computes `row_gradient_mse`; the
-  canonical `scoring/scores.json` needed a container-side refresh so this metric
-  was present in the actual scored outputs.
+- **Critical, pending run**: `scoring/reference.json` and the evaluator now
+  include SSIM, but the saved `scores.json`, `scores_train.json`, and
+  `scores_test.json` were generated before that change. They must be refreshed
+  before the workspace can be marked done.
+- **Minor**: `data/` contained a spherical-harmonics helper used only by the
+  reproduced method and baseline, which made the problem data package less
+  method-agnostic than it should be.
+- **Minor**: `briefing/evaluation.md` used reproduced method names in an
+  example `scripts/evaluate.sh` invocation, leaking method labels into a strict
+  method-agnostic document.
 
 ## Fixes Applied
-- Rewrote the strict method-agnostic documentation to describe only the
-  novel-view synthesis task, artifact interface, metrics, and constraints.
-- Added notes to `scoring/reference.json` explaining the source or purpose of
-  each scaled, derived, or benchmark-local reference value.
-- Clarified that `closed_form_integral` is a declared compliance field and
-  should be set truthfully by submitted methods.
-- Replaced the next job script with a CPU-only verification pass that refreshes
-  `scores.json`, `scores_train.json`, and `scores_test.json`, then runs
-  `python validate.py --compare`.
-- Ran the CPU verification job `ba1a312b-614` successfully. The refreshed
-  canonical, train, and test score files all include `row_gradient_mse`, and
-  `python validate.py --compare` reports all checks passed.
+- Moved the spherical-harmonics helper out of `data/` into `method/` and
+  `baseline/`, then staged the new tracked modules so fresh clones resolve the
+  imports.
+- Reworded `briefing/evaluation.md` so the strict problem/evaluation document
+  describes only the artifact interface and generic candidate paths.
+- Re-ran lightweight checks. `python -m py_compile ...` passes for the edited
+  Python modules, and `python validate.py --compare` passes structurally after
+  the import-separation cleanup. The comparison still shows SSIM as missing in
+  the saved reproduction scores, which is why a refresh job is being submitted.
 
 ## Final Judgment
-The workspace is ready for gym use at `core_claim_plus`. The problem/evaluation
-documentation is now method-agnostic, the evaluator reads submitted artifacts
-without importing method code, train/test split artifacts are complete and
-rewired correctly, and the scoring contract covers both reconstruction quality
-and compactness/compliance constraints.
+The workspace is close to ready for gym use at `core_claim_plus`, but final
+signoff is pending a fresh GPU test job that regenerates canonical, train, and
+test scores under the latest SSIM and image-loss code. The core packaging
+checks are sound: problem/evaluation documentation is method-agnostic, the
+evaluator reads submitted artifacts without importing method code, train/test
+split wiring is complete, and the scoring contract covers reconstruction
+quality plus compactness/compliance constraints.
 
 - Milestone: core_claim_plus
-- Ready for gym use: yes
-- Confidence: high
-- Key limitation: synthetic procedural data only.
+- Ready for gym use: partial
+- Confidence: medium
+- Key limitation: saved scores need one refresh run after the latest scoring/training update.

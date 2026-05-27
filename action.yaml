@@ -3,4 +3,4 @@ action: submit
 gpus: 1
 test: true
 milestone: core_claim_plus
-notes: "Refresh the scaled reproduction after switching training to the paper-style L1+DSSIM image loss and adding SSIM scoring."
+notes: "Refresh canonical/train/test scores after SSIM scoring, L1+DSSIM training, and final verification cleanup."
