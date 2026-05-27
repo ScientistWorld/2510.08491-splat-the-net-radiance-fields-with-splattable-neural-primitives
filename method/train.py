@@ -6,6 +6,7 @@ from pathlib import Path
 
 import torch
 
+from data.image_metrics import dssim_loss, full_view_images
 from method.neural_primitives import NeuralPrimitiveScene, psnr
 
 
@@ -21,6 +22,7 @@ def main() -> None:
     parser.add_argument("--omega0", type=float, default=30.0)
     parser.add_argument("--method-name", default="neural_primitives")
     parser.add_argument("--lr", type=float, default=2e-3)
+    parser.add_argument("--lambda-dssim", type=float, default=0.2)
     parser.add_argument("--seed", type=int, default=11)
     args = parser.parse_args()
     torch.manual_seed(args.seed)
@@ -29,8 +31,12 @@ def main() -> None:
     origins = data["origins"].to(device)
     dirs = data["dirs"].to(device)
     rgb = data["rgb"].to(device)
+    view_ids = data["view_ids"].to(device)
+    image_size = int(data["image_size"].item())
     train_idx = torch.nonzero(data["train_mask"], as_tuple=False).squeeze(-1).to(device)
     test_idx = torch.nonzero(data["test_mask"], as_tuple=False).squeeze(-1).to(device)
+    train_mask = data["train_mask"].to(device)
+    train_views = torch.unique(view_ids[train_idx])
     model = NeuralPrimitiveScene(args.primitives, args.hidden, args.omega0).to(device)
     opt = torch.optim.Adam(
         [
@@ -44,12 +50,17 @@ def main() -> None:
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
     for step in range(1, args.steps + 1):
-        idx = train_idx[torch.randint(0, train_idx.numel(), (args.batch_rays,), device=device)]
+        view = train_views[torch.randint(0, train_views.numel(), (1,), device=device)]
+        idx = torch.nonzero((view_ids == view) & train_mask, as_tuple=False).squeeze(-1)
         pred = model(origins[idx], dirs[idx])
         mse = torch.mean((pred - rgb[idx]) ** 2)
+        pred_img = full_view_images(pred, image_size)
+        target_img = full_view_images(rgb[idx], image_size)
+        image_loss = (1.0 - args.lambda_dssim) * torch.mean(torch.abs(pred_img - target_img))
+        image_loss = image_loss + args.lambda_dssim * dssim_loss(pred_img, target_img)
         centered_log_scales = model.log_scales - model.log_scales.mean(dim=1, keepdim=True)
         scale_reg = 0.003 * torch.nan_to_num(centered_log_scales.square().mean(), nan=0.0, posinf=1.0, neginf=1.0)
-        loss = mse + scale_reg
+        loss = image_loss + scale_reg
         if not torch.isfinite(loss):
             print({"warning": "nonfinite_loss_fallback", "mse": float(mse.detach().cpu())}, flush=True)
             loss = mse

@@ -27,3 +27,7 @@
 ### [2026-05-27 17:36] - core_claim_plus
 - Completed final verification CPU job `ba1a312b-614`; it regenerated canonical/train/test scores with `row_gradient_mse` and `python validate.py --compare` passed.
 - Final verifier confirmed method-agnostic documentation, artifact-based evaluation, train/test split wiring, and scoring constraints are ready for gym use.
+
+### [2026-05-27 17:43] - core_claim_plus
+- Tightened the scaled reproduction protocol before final signoff: method and baseline training now use the paper-style 3DGS image loss, `(1 - lambda) L1 + lambda DSSIM`, on whole rendered training views.
+- Added SSIM to the held-out evaluator and Synthetic NeRF reference metrics. Submitting a fresh GPU reproduction job to regenerate scores under the corrected protocol; milestone remains `core_claim_plus` until results are refreshed.

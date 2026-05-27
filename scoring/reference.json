@@ -2,11 +2,12 @@
   "experiments": {
     "synthetic_low_memory": {
       "description": "Synthetic NeRF low-memory comparison from Table 1 at the 0.1 MB budget; reproduced here on a procedural scaled scene.",
-      "notes": "PSNR values are from the paper's Synthetic NeRF Table 1 at the 0.1 MB memory budget. MSE values are derived on the same normalized-RGB scale for comparison. The procedural reproduction uses much smaller actual representation and parameter counts; row_gradient_mse is a benchmark-local metric with no paper-reported value.",
+      "notes": "PSNR and SSIM values are from the paper's Synthetic NeRF Table 1 at the 0.1 MB memory budget. MSE values are derived on the same normalized-RGB scale for comparison. The procedural reproduction uses much smaller actual representation and parameter counts; row_gradient_mse is a benchmark-local metric with no paper-reported value.",
       "weight": 0.55,
       "primary_metric": "psnr",
       "metrics": {
         "psnr": {"higher_is_better": true, "coefficient": 1.0, "description": "Novel-view reconstruction fidelity on the slice."},
+        "ssim": {"higher_is_better": true, "coefficient": 0.4, "description": "Structural similarity of full held-out views."},
         "mse": {"higher_is_better": false, "coefficient": -0.5, "description": "Pixel-level reconstruction error on the slice."},
         "row_gradient_mse": {"higher_is_better": false, "coefficient": -0.35, "description": "Horizontal color-gradient error that penalizes smoothing or memorizing only low-frequency appearance."},
         "primitive_count": {"higher_is_better": false, "coefficient": -0.2, "description": "Representation-size constraint measured by the number of primitives used."},
@@ -17,6 +18,7 @@
         "gaussian_primitives": {
           "type": "baseline",
           "psnr": 23.1,
+          "ssim": 0.843,
           "mse": 0.0049,
           "primitive_count": 500,
           "param_count": 29500,
@@ -25,6 +27,7 @@
         "neural_primitives": {
           "type": "proposed",
           "psnr": 24.7,
+          "ssim": 0.879,
           "mse": 0.0034,
           "primitive_count": 200,
           "param_count": 19800,
@@ -34,11 +37,12 @@
     },
     "synthetic_high_frequency": {
       "description": "Synthetic NeRF constrained-memory comparison from Table 1 at the 0.4 MB budget; reproduced here on a higher-frequency procedural scaled scene.",
-      "notes": "PSNR values are from the paper's Synthetic NeRF Table 1 at the 0.4 MB memory budget. MSE values are derived on the same normalized-RGB scale for comparison. The high-frequency procedural scene is a scaled replacement benchmark; row_gradient_mse is a benchmark-local metric with no paper-reported value.",
+      "notes": "PSNR and SSIM values are from the paper's Synthetic NeRF Table 1 at the 0.4 MB memory budget. MSE values are derived on the same normalized-RGB scale for comparison. The high-frequency procedural scene is a scaled replacement benchmark; row_gradient_mse is a benchmark-local metric with no paper-reported value.",
       "weight": 0.30,
       "primary_metric": "psnr",
       "metrics": {
         "psnr": {"higher_is_better": true, "coefficient": 1.0, "description": "Novel-view reconstruction fidelity on the slice."},
+        "ssim": {"higher_is_better": true, "coefficient": 0.4, "description": "Structural similarity of full held-out views."},
         "mse": {"higher_is_better": false, "coefficient": -0.5, "description": "Pixel-level reconstruction error on the slice."},
         "row_gradient_mse": {"higher_is_better": false, "coefficient": -0.35, "description": "Horizontal color-gradient error that penalizes smoothing or memorizing only low-frequency appearance."},
         "primitive_count": {"higher_is_better": false, "coefficient": -0.2, "description": "Representation-size constraint measured by the number of primitives used."},
@@ -49,6 +53,7 @@
         "gaussian_primitives": {
           "type": "baseline",
           "psnr": 25.6,
+          "ssim": 0.882,
           "mse": 0.0028,
           "primitive_count": 2000,
           "param_count": 118000,
@@ -57,6 +62,7 @@
         "neural_primitives": {
           "type": "proposed",
           "psnr": 27.6,
+          "ssim": 0.916,
           "mse": 0.0017,
           "primitive_count": 1000,
           "param_count": 99000,

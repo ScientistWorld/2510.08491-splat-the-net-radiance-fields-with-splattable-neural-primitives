@@ -6,6 +6,8 @@ from pathlib import Path
 
 import torch
 
+from data.image_metrics import full_view_images, ssim_from_images
+
 
 DEFAULT_DATASETS = {
     "synthetic_low_memory": Path("data/generated/synthetic_low_memory.pt"),
@@ -57,8 +59,13 @@ def compute_metrics(
         raise ValueError(f"{path} predictions have shape {tuple(pred.shape)} but expected {tuple(target.shape)}")
     mse = torch.mean((pred - target) ** 2).item()
     psnr = -10.0 * torch.log10(torch.tensor(max(mse, 1e-10))).item()
+    ssim = ssim_from_images(
+        full_view_images(pred, image_size),
+        full_view_images(target, image_size),
+    ).item()
     return {
         "psnr": psnr,
+        "ssim": ssim,
         "mse": mse,
         "row_gradient_mse": horizontal_gradient_mse(pred, target, view_ids, image_size),
         "primitive_count": float(payload["primitive_count"]),

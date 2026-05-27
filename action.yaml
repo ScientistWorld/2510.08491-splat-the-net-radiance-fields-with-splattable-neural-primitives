@@ -1,4 +1,6 @@
 # The system reads this file after the turn ends.
-action: done
+action: submit
+gpus: 1
+test: true
 milestone: core_claim_plus
-notes: "Final verification passed; scores were refreshed with row_gradient_mse and validate.py --compare passed."
+notes: "Refresh the scaled reproduction after switching training to the paper-style L1+DSSIM image loss and adding SSIM scoring."

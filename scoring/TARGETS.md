@@ -4,7 +4,8 @@
 Tests held-out novel-view reconstruction quality under a compact representation
 budget.
 - **Metric**: `psnr` (higher is better)
-- **Supporting metrics**: `mse` and `row_gradient_mse` (lower is better)
+- **Supporting metrics**: `ssim` (higher is better), `mse` and
+  `row_gradient_mse` (lower is better)
 - **Run**: `bash scripts/evaluate.sh <prediction artifacts>`
 
 ## Constraint: synthetic_low_memory
@@ -23,7 +24,8 @@ constraint for methods that claim it.
 Tests held-out novel-view reconstruction on a more oscillatory procedural
 volume while keeping the same compact-representation scoring pressure.
 - **Metric**: `psnr` (higher is better)
-- **Supporting metrics**: `mse` and `row_gradient_mse` (lower is better)
+- **Supporting metrics**: `ssim` (higher is better), `mse` and
+  `row_gradient_mse` (lower is better)
 - **Run**: `bash scripts/evaluate.sh <prediction artifacts>`
 
 ## Constraint: synthetic_high_frequency

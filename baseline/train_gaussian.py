@@ -6,6 +6,7 @@ from pathlib import Path
 
 import torch
 
+from data.image_metrics import dssim_loss, full_view_images
 from baseline.gaussian_primitives import GaussianPrimitiveScene
 
 
@@ -22,6 +23,7 @@ def main() -> None:
     parser.add_argument("--batch-rays", type=int, default=4096)
     parser.add_argument("--primitives", type=int, default=20)
     parser.add_argument("--lr", type=float, default=2e-3)
+    parser.add_argument("--lambda-dssim", type=float, default=0.2)
     parser.add_argument("--seed", type=int, default=13)
     args = parser.parse_args()
     torch.manual_seed(args.seed)
@@ -30,18 +32,27 @@ def main() -> None:
     origins = data["origins"].to(device)
     dirs = data["dirs"].to(device)
     rgb = data["rgb"].to(device)
+    view_ids = data["view_ids"].to(device)
+    image_size = int(data["image_size"].item())
     train_idx = torch.nonzero(data["train_mask"], as_tuple=False).squeeze(-1).to(device)
     test_idx = torch.nonzero(data["test_mask"], as_tuple=False).squeeze(-1).to(device)
+    train_mask = data["train_mask"].to(device)
+    train_views = torch.unique(view_ids[train_idx])
     model = GaussianPrimitiveScene(args.primitives).to(device)
     opt = torch.optim.Adam(model.parameters(), lr=args.lr)
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
     for step in range(1, args.steps + 1):
-        idx = train_idx[torch.randint(0, train_idx.numel(), (args.batch_rays,), device=device)]
+        view = train_views[torch.randint(0, train_views.numel(), (1,), device=device)]
+        idx = torch.nonzero((view_ids == view) & train_mask, as_tuple=False).squeeze(-1)
         pred = model(origins[idx], dirs[idx])
         mse = torch.mean((pred - rgb[idx]) ** 2)
+        pred_img = full_view_images(pred, image_size)
+        target_img = full_view_images(rgb[idx], image_size)
+        loss = (1.0 - args.lambda_dssim) * torch.mean(torch.abs(pred_img - target_img))
+        loss = loss + args.lambda_dssim * dssim_loss(pred_img, target_img)
         opt.zero_grad(set_to_none=True)
-        mse.backward()
+        loss.backward()
         opt.step()
         if step % 200 == 0:
             print(json.dumps({"step": step, "baseline_train_psnr": float(psnr(mse).detach().cpu())}), flush=True)

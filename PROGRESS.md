@@ -53,6 +53,12 @@ and held-out targets. The Gaussian comparator now applies its learned quaternion
 rotation to ray coordinates. CPU verification job `ba1a312b-614` refreshed the
 canonical, train, and test score files and `python validate.py --compare` passes.
 
+Protocol tightening before final wrap-up: the method and Gaussian baseline now
+optimize the paper-style 3DGS image loss, `(1 - lambda) L1 + lambda DSSIM`, on
+whole rendered training views instead of ray-sampled MSE. The evaluator and
+reference scoring now include SSIM for the Synthetic NeRF-style experiments.
+A fresh GPU job has been prepared to regenerate canonical scores with this loss.
+
 ## Remaining
 
 The reusable environment is complete at `core_claim_plus`. To push beyond this,
