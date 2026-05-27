@@ -5,11 +5,12 @@
       "weight": 0.55,
       "primary_metric": "psnr",
       "metrics": {
-        "psnr": {"higher_is_better": true, "coefficient": 1.0},
-        "mse": {"higher_is_better": false, "coefficient": -0.5},
-        "primitive_count": {"higher_is_better": false, "coefficient": -0.2},
-        "param_count": {"higher_is_better": false, "coefficient": -0.2},
-        "closed_form_integral": {"higher_is_better": true, "coefficient": 0.1}
+        "psnr": {"higher_is_better": true, "coefficient": 1.0, "description": "Novel-view reconstruction fidelity on the slice."},
+        "mse": {"higher_is_better": false, "coefficient": -0.5, "description": "Pixel-level reconstruction error on the slice."},
+        "row_gradient_mse": {"higher_is_better": false, "coefficient": -0.35, "description": "Horizontal color-gradient error that penalizes smoothing or memorizing only low-frequency appearance."},
+        "primitive_count": {"higher_is_better": false, "coefficient": -0.2, "description": "Representation-size constraint measured by the number of primitives used."},
+        "param_count": {"higher_is_better": false, "coefficient": -0.2, "description": "Representation-size constraint measured by learned scalar parameters."},
+        "closed_form_integral": {"higher_is_better": true, "coefficient": 0.1, "description": "Constraint indicator for preserving the closed-form primitive integration property."}
       },
       "results": {
         "gaussian_primitives": {
@@ -35,11 +36,12 @@
       "weight": 0.30,
       "primary_metric": "psnr",
       "metrics": {
-        "psnr": {"higher_is_better": true, "coefficient": 1.0},
-        "mse": {"higher_is_better": false, "coefficient": -0.5},
-        "primitive_count": {"higher_is_better": false, "coefficient": -0.2},
-        "param_count": {"higher_is_better": false, "coefficient": -0.2},
-        "closed_form_integral": {"higher_is_better": true, "coefficient": 0.1}
+        "psnr": {"higher_is_better": true, "coefficient": 1.0, "description": "Novel-view reconstruction fidelity on the slice."},
+        "mse": {"higher_is_better": false, "coefficient": -0.5, "description": "Pixel-level reconstruction error on the slice."},
+        "row_gradient_mse": {"higher_is_better": false, "coefficient": -0.35, "description": "Horizontal color-gradient error that penalizes smoothing or memorizing only low-frequency appearance."},
+        "primitive_count": {"higher_is_better": false, "coefficient": -0.2, "description": "Representation-size constraint measured by the number of primitives used."},
+        "param_count": {"higher_is_better": false, "coefficient": -0.2, "description": "Representation-size constraint measured by learned scalar parameters."},
+        "closed_form_integral": {"higher_is_better": true, "coefficient": 0.1, "description": "Constraint indicator for preserving the closed-form primitive integration property."}
       },
       "results": {
         "gaussian_primitives": {
@@ -65,10 +67,11 @@
       "weight": 0.15,
       "primary_metric": "psnr",
       "metrics": {
-        "psnr": {"higher_is_better": true, "coefficient": 1.0},
-        "mse": {"higher_is_better": false, "coefficient": -0.5},
-        "memory_mb": {"higher_is_better": false, "coefficient": -0.2},
-        "closed_form_integral": {"higher_is_better": true, "coefficient": 0.1}
+        "psnr": {"higher_is_better": true, "coefficient": 1.0, "description": "Novel-view reconstruction fidelity on the slice."},
+        "mse": {"higher_is_better": false, "coefficient": -0.5, "description": "Pixel-level reconstruction error on the slice."},
+        "row_gradient_mse": {"higher_is_better": false, "coefficient": -0.35, "description": "Horizontal color-gradient error that penalizes smoothing or memorizing only low-frequency appearance."},
+        "memory_mb": {"higher_is_better": false, "coefficient": -0.2, "description": "Representation-size constraint expressed as float32 parameter memory."},
+        "closed_form_integral": {"higher_is_better": true, "coefficient": 0.1, "description": "Constraint indicator for preserving the closed-form primitive integration property."}
       },
       "results": {
         "neural_primitives_hidden4": {

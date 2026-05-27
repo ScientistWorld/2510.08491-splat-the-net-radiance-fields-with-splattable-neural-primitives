@@ -17,26 +17,54 @@ SLICE = "test"
 SPLIT_SEED = 251008491
 
 
-def load_targets(data_path: Path) -> torch.Tensor:
+def load_eval_data(data_path: Path) -> tuple[torch.Tensor, torch.Tensor, int]:
     data = torch.load(data_path, map_location="cpu")
     test_idx = torch.nonzero(data["test_mask"], as_tuple=False).squeeze(-1)
-    return data["rgb"][test_idx].float().clamp(0.0, 1.0)
+    target = data["rgb"][test_idx].float().clamp(0.0, 1.0)
+    view_ids = data["view_ids"][test_idx].long()
+    image_size = int(data["image_size"].item())
+    return target, view_ids, image_size
 
 
-def slice_indices(n_items: int) -> torch.Tensor:
-    generator = torch.Generator().manual_seed(SPLIT_SEED)
-    perm = torch.randperm(n_items, generator=generator)
-    midpoint = n_items // 2
-    return torch.sort(perm[midpoint:]).values
+def slice_indices(view_ids: torch.Tensor, image_size: int) -> torch.Tensor:
+    pixel_ids = torch.arange(view_ids.numel(), dtype=torch.long) % (image_size * image_size)
+    rows = pixel_ids // image_size
+    return torch.nonzero(rows % 2 == 1, as_tuple=False).squeeze(-1)
 
 
-def compute_metrics(path: Path, target: torch.Tensor, payload: dict | None = None) -> dict[str, float]:
+def horizontal_gradient_mse(
+    pred: torch.Tensor,
+    target: torch.Tensor,
+    view_ids: torch.Tensor,
+    image_size: int,
+) -> float:
+    unique_views = torch.unique_consecutive(view_ids)
+    expected = unique_views.numel() * image_size * image_size
+    if pred.shape[0] != expected:
+        raise ValueError(
+            f"Cannot compute row-detail metric from {pred.shape[0]} rays; expected "
+            f"{expected} full held-out view rays"
+        )
+    pred_images = pred.reshape(unique_views.numel(), image_size, image_size, 3)
+    target_images = target.reshape(unique_views.numel(), image_size, image_size, 3)
+    pred_grad = pred_images[:, 1::2, 1:, :] - pred_images[:, 1::2, :-1, :]
+    target_grad = target_images[:, 1::2, 1:, :] - target_images[:, 1::2, :-1, :]
+    return torch.mean((pred_grad - target_grad) ** 2).item()
+
+
+def compute_metrics(
+    path: Path,
+    target: torch.Tensor,
+    view_ids: torch.Tensor,
+    image_size: int,
+    payload: dict | None = None,
+) -> dict[str, float]:
     if payload is None:
         payload = torch.load(path, map_location="cpu")
     pred = payload["pred_rgb"].float().clamp(0.0, 1.0)
     if pred.shape != target.shape:
         raise ValueError(f"{path} predictions have shape {tuple(pred.shape)} but expected {tuple(target.shape)}")
-    idx = slice_indices(target.shape[0])
+    idx = slice_indices(view_ids, image_size)
     pred_slice = pred[idx]
     target_slice = target[idx]
     mse = torch.mean((pred_slice - target_slice) ** 2).item()
@@ -44,6 +72,7 @@ def compute_metrics(path: Path, target: torch.Tensor, payload: dict | None = Non
     return {
         "psnr": psnr,
         "mse": mse,
+        "row_gradient_mse": horizontal_gradient_mse(pred, target, view_ids, image_size),
         "primitive_count": float(payload["primitive_count"]),
         "param_count": float(payload["param_count"]),
         "memory_mb": float(payload["param_count"]) * 4.0 / 1_000_000.0,
@@ -147,7 +176,7 @@ def main() -> None:
     loaded = [(Path(item), torch.load(item, map_location="cpu")) for item in args.inputs]
     loaded = select_inputs(loaded, Path(args.train_scores))
     experiments = {payload.get("experiment", "synthetic_low_memory") for _, payload in loaded}
-    target_cache: dict[str, torch.Tensor] = {}
+    target_cache: dict[str, tuple[torch.Tensor, torch.Tensor, int]] = {}
     results: dict[str, object] = {
         "experiments": {},
         "_metadata": {
@@ -170,11 +199,12 @@ def main() -> None:
                 data_path = DEFAULT_DATASETS.get(experiment)
                 if data_path is None:
                     raise ValueError(f"No default target dataset registered for experiment '{experiment}'")
-            target_cache[experiment] = load_targets(data_path)
+            target_cache[experiment] = load_eval_data(data_path)
         experiments_out = results["experiments"]
         assert isinstance(experiments_out, dict)
         experiments_out.setdefault(experiment, {"results": {}})
-        metrics = compute_metrics(path, target_cache[experiment], payload)
+        target, view_ids, image_size = target_cache[experiment]
+        metrics = compute_metrics(path, target, view_ids, image_size, payload)
         allowed = metric_filter.get(experiment)
         if allowed:
             metrics = {key: value for key, value in metrics.items() if key in allowed}
