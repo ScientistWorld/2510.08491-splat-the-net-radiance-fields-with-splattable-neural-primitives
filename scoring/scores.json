@@ -1,5 +1,23 @@
 {
   "experiments": {
+    "synthetic_high_frequency": {
+      "results": {
+        "gaussian_primitives": {
+          "closed_form_integral": 0.0,
+          "mse": 0.0017192017985507846,
+          "param_count": 2124.0,
+          "primitive_count": 36.0,
+          "psnr": 27.646732330322266
+        },
+        "neural_primitives": {
+          "closed_form_integral": 1.0,
+          "mse": 0.0016073997830972075,
+          "param_count": 1782.0,
+          "primitive_count": 18.0,
+          "psnr": 27.938761711120605
+        }
+      }
+    },
     "synthetic_low_memory": {
       "results": {
         "gaussian_primitives": {
