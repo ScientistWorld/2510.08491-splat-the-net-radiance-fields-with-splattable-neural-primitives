@@ -27,8 +27,8 @@
 #   milestone: core_claim
 #   notes: "Reproduced the core claim. Environment packaged."
 
-action: submit
+action: done
 gpus: 1
 test: true
 milestone: core_claim
-notes: "Cleanup rerun after finite regularizer patch; verify core-claim scores remain and neural training logs finite loss."
+notes: "Core claim reproduced on a scaled procedural benchmark: neural primitives beat the Gaussian baseline while using fewer primitives and parameters, with finite training logs and packaged evaluation."

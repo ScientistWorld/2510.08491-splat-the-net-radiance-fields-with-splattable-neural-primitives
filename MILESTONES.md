@@ -42,5 +42,13 @@
 - The result supports the paper's core quality/compactness claim on the scaled
   procedural benchmark.
 
+### [2026-05-27 17:25] - core_claim
+- Reran the core experiment after the finite regularizer patch.
+- Training logs were finite throughout, validation passed, and the neural
+  primitive method still beat the Gaussian baseline under the compactness
+  constraints.
+
 ## Stop Justification
-- Not stopped.
+- Stopping at `core_claim`: the reusable environment, baseline, method,
+  evaluator, reference, and final scores are packaged. Further work would expand
+  to more scenes rather than fix a correctness gap in the core reproduction.
