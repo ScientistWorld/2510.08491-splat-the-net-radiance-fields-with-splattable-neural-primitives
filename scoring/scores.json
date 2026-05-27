@@ -1,5 +1,21 @@
 {
   "experiments": {
+    "network_width_ablation": {
+      "results": {
+        "neural_primitives_hidden4": {
+          "closed_form_integral": 1.0,
+          "memory_mb": 0.005056,
+          "mse": 0.0013175875646993518,
+          "psnr": 28.802204132080078
+        },
+        "neural_primitives_hidden8": {
+          "closed_form_integral": 1.0,
+          "memory_mb": 0.006336,
+          "mse": 0.0015956803690642118,
+          "psnr": 27.970540523529053
+        }
+      }
+    },
     "synthetic_high_frequency": {
       "results": {
         "gaussian_primitives": {

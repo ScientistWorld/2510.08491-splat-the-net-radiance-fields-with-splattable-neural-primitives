@@ -5,4 +5,5 @@ action: submit
 gpus: 1
 test: true
 milestone: core_claim
-notes: "Run the expanded Splat the Net reproduction: regenerate low-memory and high-frequency synthetic datasets, train Gaussian and neural primitives for both settings, evaluate artifacts, and validate scores."
+milestone: core_claim_plus
+notes: "Run the full expanded reproduction plus the network-width ablation, then evaluate all three scoring experiments and validate scores."
