@@ -12,9 +12,8 @@ confirmed the method code is recognizable as the paper's splattable neural
 primitive algorithm and not a surrogate.
 
 The latest continuation audit rechecked this after the external milestone reset
-to `method_runs`. The existing low-memory result remains sufficient for
-`core_claim`; the expanded two-experiment run has not yet produced new
-artifacts in this workspace and is being resubmitted.
+to `method_runs`. The completed reproduction script now produces three scored
+experiments and passes `python validate.py --compare`.
 
 ## Results
 
@@ -30,8 +29,13 @@ neural primitive method reached 27.94 dB PSNR with 18 primitives and 1,782
 parameters. This supports `core_claim_plus`: the paper's compactness/quality
 claim holds on a second procedural setting.
 
-The next job targets a secondary claim from the paper's network-configuration
-ablation by comparing hidden widths 4 and 8 at `omega0=30`.
+The network-width ablation ran successfully, but it is a negative/ambiguous
+scaled result rather than support for the paper's secondary trend. At
+`omega0=30`, hidden width 4 reached 28.80 dB PSNR with 0.005 MB of parameters,
+while hidden width 8 reached 27.97 dB PSNR with 0.006 MB. Both variants retain
+the closed-form integral property. Because the larger hidden width did not
+improve quality on this small procedural scene, this run is documented but does
+not justify the `secondary_claims` milestone.
 
 During continuation, `reference.json` was corrected to remove non-paper MAE
 reference values. Evaluation was hardened to load held-out targets from
@@ -44,9 +48,10 @@ both `synthetic_low_memory` and `synthetic_high_frequency`.
 
 ## Remaining
 
-The reusable environment is complete at `core_claim_plus`. The immediate
-extension is to confirm the network-width ablation for `secondary_claims`;
-larger Blender-style synthetic scenes remain a later extension.
+The reusable environment is complete at `core_claim_plus`. To push beyond this,
+a future run should either repeat the width ablation over more seeds/steps or
+move to larger Blender-style synthetic scenes where the paper's secondary
+network-capacity trend may be more visible.
 
 ## Issues
 

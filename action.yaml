@@ -1,9 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
+action: done
 gpus: 1
 test: true
-milestone: core_claim
 milestone: core_claim_plus
-notes: "Run the full expanded reproduction plus the network-width ablation, then evaluate all three scoring experiments and validate scores."
+notes: "Reached core_claim_plus: neural primitives beat the Gaussian baseline on low-memory and high-frequency procedural settings under compactness constraints. Width ablation ran and is documented, but did not support secondary_claims on this scaled benchmark."

@@ -15,3 +15,7 @@
 ### [2026-05-27 17:04] - core_claim_plus
 - Completed the expanded two-setting job. Neural primitives outperform Gaussian primitives on both `synthetic_low_memory` and `synthetic_high_frequency`.
 - Added a network-width ablation target to test the paper's secondary `N_sigma` expressivity claim in the next job.
+
+### [2026-05-27 17:16] - core_claim_plus
+- Completed the full reproduction script with the low-memory, high-frequency, and network-width ablation experiments; `python validate.py --compare` passes.
+- The width ablation is recorded as a scaled secondary test, but it does not support the paper's reported width trend here: hidden width 4 reached 28.80 dB and hidden width 8 reached 27.97 dB. Milestone remains `core_claim_plus` rather than `secondary_claims`.
