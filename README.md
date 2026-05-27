@@ -1,19 +1,5 @@
 # Overview
 
-- **Paper ID:** <!-- e.g. 1706.03762 -->
-- **Title:** <!-- e.g. Attention Is All You Need -->
-- **Domain:** <!-- e.g. Computer Vision / Object Detection -->
-- **TL;DR:** <!-- One sentence: what this paper does and why it matters -->
-
-## Short Summary
-
-<!-- 3-5 sentences covering the problem, approach, and main findings -->
-
-## Key Results
-
-<!-- 2-3 bullet points: main findings or numbers in bullet points -->
-# Overview
-
 “Splat the Net” proposes splattable neural primitives for radiance fields. The
 key idea is to make each primitive a small ellipsoid-bounded neural density
 field whose line integral has a closed-form solution, allowing splatting-style
@@ -28,23 +14,6 @@ Gaussian primitives while using fewer primitives and a compact parameter budget.
 
 ---
 
-# Problem Definition
-
-What problem does this paper address? Write this so that someone with no knowledge of the paper can understand what needs to be solved and how success is measured.
-
-Do NOT describe the paper's method or solution here — only the problem itself. Think about if a future scientist agent try to solve this problem from scratch without knowing what approach the paper took. If you leak the solution, you compromise the benchmark.
-
-## Research Question
-
-<!-- What problem or challenge does this paper tackle? What gap in existing work does it address? -->
-
-## Why It Matters
-
-<!-- Why is this problem important? What would a good solution enable? Make it short -->
-
-## Success Criteria
-
-<!-- What would a successful solution look like? What properties should it have? This is about the goal, not the paper's specific approach. Make it short -->
 # Problem Definition
 
 The task is novel-view synthesis from posed RGB views of a bounded volumetric
@@ -65,21 +34,6 @@ extensions for later, larger reproductions.
 
 ---
 
-# Paper's Method
-
-How the paper approaches the problem, i.e. the paper's core contributions.
-
-## Key Contribution
-
-<!-- What is the paper's main contribution? -->
-
-## Approach
-
-<!-- How does the paper solve the problem? Key ideas, architecture, algorithm. -->
-
-## Main Claims
-
-<!-- What are the paper's central claims? Which are primary vs. secondary? -->
 # Method
 
 The paper represents a radiance field as a mixture of spatially bounded neural
@@ -114,32 +68,19 @@ geometry regularizer discouraging extremely anisotropic ellipsoids.
 
 # Evaluation
 
-How success is measured. Describe only the metrics, targets, and evaluation procedure — do NOT describe the paper's method or how they achieved these results. Think of this as a general evaluation protocal for other scientists trying to solve the same problem, where they should not see this paper's solution.
-
-## Metrics
-
-<!-- What metrics are used? How are they computed? What does higher/lower mean? -->
-
-## Baselines and Targets
-
-<!-- What performance levels exist as reference points? Include the paper's reported numbers as targets, and any standard baselines. A scientist agent should know what "good" looks like. -->
-
-## Evaluation Protocol
-
-<!-- How should evaluation be run? What data split, what conditions? Any important details about how to compare fairly (e.g., fixed seeds, specific test sets, averaging over runs). -->
-# Evaluation
-
 Evaluation reads saved prediction artifacts and never imports the paper method.
-Each artifact contains held-out RGB predictions, held-out RGB targets, the method
-name, primitive count, parameter count, and whether the renderer used an analytic
-closed-form line integral.
+Each artifact contains held-out RGB predictions, the method name, primitive
+count, parameter count, and whether the renderer used an analytic closed-form
+line integral. Held-out target colors are loaded by `eval/` from the generated
+benchmark data rather than trusted from submitted artifacts.
 
-The primary metric is PSNR on held-out rays. MSE and MAE are supporting image
-error metrics. Primitive count and parameter count are constraint metrics because
-the paper's central claim is quality under a compact primitive budget, not
-quality from simply adding more primitives. The closed-form integral flag records
-whether the submitted output came from a renderer that preserves the paper's key
-constraint of integrating densities without ray marching at evaluation time.
+The primary metric is PSNR on held-out rays. MSE is included because it is
+equivalent to PSNR for normalized RGB values. Primitive count and parameter
+count are constraint metrics because the paper's central claim is quality under
+a compact primitive budget, not quality from simply adding more primitives. The
+closed-form integral flag records whether the submitted output came from a
+renderer that preserves the paper's key constraint of integrating densities
+without ray marching at evaluation time.
 
 Run:
 
@@ -196,12 +137,33 @@ The script writes `scoring/scores.json`.
 
 </details>
 
+### Iteration 2: gpt-5.5
+- **Milestone**: `core_claim` | **Status**: done
+- **Working time**: 5m | **GPU**: 0.0h
+- **Jobs**: 4 total (3 completed, 1 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-05-27 16:51] - core_claim
+- Audited the continuation workspace after the milestone reset and confirmed the method is a real implementation of splattable neural primitives rather than a surrogate.
+- Fixed scoring metadata so `reference.json` contains only paper-supported metrics.
+- Hardened evaluation so held-out target colors are loaded by `eval/` from the generated benchmark data rather than trusted from prediction artifacts.
+- Re-ran `python validate.py --compare`; all scoring and structure checks pass.
+
+### [2026-05-27 16:48] - core_claim
+- Validated the artifact-based evaluation pipeline with `python validate.py --compare`.
+- Reproduced the scaled low-memory core claim: neural primitives reached 28.45 dB PSNR with 16 primitives and 1,584 parameters, compared with Gaussian primitives at 27.69 dB PSNR with 30 primitives and 1,770 parameters.
+- The method implementation preserves the paper's actual core computation: ellipsoid-bounded cosine neural density, closed-form ray integral, opacity conversion, spherical-harmonic color, and depth-sorted alpha compositing.
+
+</details>
+
 
 ---
 
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Stop Justification
-- Completed at milestone `method_runs`.
+- Completed at milestone `core_claim`.
