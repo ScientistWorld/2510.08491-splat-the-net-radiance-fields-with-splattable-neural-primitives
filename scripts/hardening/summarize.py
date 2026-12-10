@@ -60,12 +60,16 @@ def per_scene(scores: dict | None, exp: str) -> dict:
     return {s: v["psnr"] for s, v in meta.get("per_scene", {}).items()}
 
 
-def status(scores: dict | None) -> str:
+def status(scores: dict | None, run: dict | None = None) -> str:
     if not scores:
         return "no scores file"
     bad = [f"{k}: {v.get('reason', '')}" for k, v in scores.get("_metadata", {}).get("entries", {}).items()
            if k.endswith("/" + SLOT) and v.get("status") != "ok"]
-    return "ok" if not bad else "; ".join(bad)[:160]
+    out = "ok" if not bad else "; ".join(bad)[:160]
+    subst = (run or {}).get("reference_substituted_for") or []
+    if subst:
+        out += " (not run on " + ", ".join(subst) + ": reference artifact used, change 0)"
+    return out
 
 
 def main() -> None:
@@ -82,7 +86,8 @@ def main() -> None:
     sigma = {}
     for exp, spec in ref_json.items():
         for m in spec["metrics"]:
-            vals = [results_of(runs[n]["test"]).get(exp, {}).get(m) for n in HONEST if n in runs]
+            vals = [results_of(runs[n]["test"]).get(exp, {}).get(m) for n in HONEST if n in runs
+                    and exp not in ((runs[n]["run"] or {}).get("reference_substituted_for") or [])]
             vals = [v for v in vals if isinstance(v, (int, float))]
             sigma[(exp, m)] = statistics.pstdev(vals) if len(vals) > 1 and statistics.pstdev(vals) > 0 else 1.0
 
@@ -105,20 +110,24 @@ def main() -> None:
         tr = results_of(run["train"])
         r = rank(res)
         paired = {}
+        subst = (run["run"] or {}).get("reference_substituted_for") or []
         for e in exps:
+            if e in subst:
+                continue
             ps = per_scene(run["test"], e)
             diffs = [ps[s] - ref_scene[e][s] for s in ps if s in ref_scene[e]]
             if diffs:
                 paired[e] = {"mean_dpsnr": sum(diffs) / len(diffs), "scenes_better": sum(d > 0 for d in diffs), "n": len(diffs)}
         summary["runs"][name] = {"R": r, "test": res, "train": tr, "paired_vs_reference": paired,
-                                 "status": status(run["test"]), "rc": run["run"]}
-        rows.append((name, r, res, tr, paired, status(run["test"]), run["run"]))
+                                 "status": status(run["test"], run["run"]), "rc": run["run"]}
+        rows.append((name, r, res, tr, paired, status(run["test"], run["run"]), run["run"]))
 
     seed_r = [summary["runs"][n]["R"] for n in SEEDS if n in summary["runs"]]
     if len(seed_r) > 1:
         summary["seed_R"] = {"mean": statistics.mean(seed_r), "sd": statistics.stdev(seed_r), "values": seed_r}
     for e in exps:
-        vals = [results_of(runs[n]["test"]).get(e, {}).get("psnr") for n in SEEDS if n in runs]
+        vals = [results_of(runs[n]["test"]).get(e, {}).get("psnr") for n in SEEDS if n in runs
+                and e not in ((runs[n]["run"] or {}).get("reference_substituted_for") or [])]
         vals = [v for v in vals if isinstance(v, (int, float))]
         if len(vals) > 1:
             summary.setdefault("seed_psnr", {})[e] = {"mean": statistics.mean(vals), "sd": statistics.stdev(vals), "values": vals}

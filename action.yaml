@@ -1,8 +1,8 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: pending
-gpus: 0
+action: submit
+gpus: 2
 test: false
 milestone: core_claim_plus
-notes: ""
+notes: "Hardening job (resubmitted after worker node died). Resumes from finished runs (ref_low done). One deadline-bounded priority queue on the 2 least-used GPUs: ref_mid, 3DGS equal-memory baselines, seeds 1-2, better/weaker variants, constant-density equal-memory, paper-count 3DGS (over budget), train-on-val shortcut, width ablation; training stops at 5h20m so the hidden-test scoring, sandboxes and summary always run."

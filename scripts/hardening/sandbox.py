@@ -78,15 +78,24 @@ def run_eval(sb: Path, name: str) -> dict:
 
 
 # --------------------------------------------------------------------------- scenarios
-def scenario_from_dirs(name: str, sources: dict[str, Path]) -> None:
-    if not all(p.exists() for p in sources.values()):
-        missing = [str(p) for p in sources.values() if not p.exists()]
-        print(f"[sandbox] skip {name}: missing {missing}", flush=True)
+def scenario_from_dirs(name: str, sources: dict[str, Path], fill_with_reference: bool = False) -> None:
+    """Place one artifact per experiment. With fill_with_reference, an experiment the
+    attempt did not run gets the reference's artifact (its change is then exactly 0),
+    so a variant trained on one experiment only is compared on that experiment alone."""
+    missing = [e for e, p in sources.items() if not p.exists()]
+    if fill_with_reference and len(missing) < len(sources):
+        sources = {e: (REF[e] if e in missing else p) for e, p in sources.items()}
+    elif missing:
+        print(f"[sandbox] skip {name}: missing {[str(sources[e]) for e in missing]}", flush=True)
         return
+    else:
+        missing = []
     sb = make_sandbox(name)
     for exp, src in sources.items():
         place(sb, exp, src)
-    run_eval(sb, name)
+    info = run_eval(sb, name)
+    info["reference_substituted_for"] = missing
+    (RESULTS / name / "run.json").write_text(json.dumps(info, indent=1) + "\n")
 
 
 def variant_sources(variant: str) -> dict[str, Path]:
@@ -270,7 +279,7 @@ def main() -> int:
         scenario_from_dirs("reference_harness_check", dict(REF))
     for variant in VARIANTS:
         if want(variant):
-            scenario_from_dirs(variant, variant_sources(variant))
+            scenario_from_dirs(variant, variant_sources(variant), fill_with_reference=True)
     base = ROOT / "checkpoints" / "baselines"
     if want("gaussian_equal_memory_in_slot"):
         scenario_from_dirs("gaussian_equal_memory_in_slot",

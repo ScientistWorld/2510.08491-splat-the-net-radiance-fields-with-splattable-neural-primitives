@@ -14,18 +14,22 @@ if [ ! -f eval/test/gt_blender100.npz ]; then
   python -I eval/test/build_gt.py
 fi
 
+# Training stops starting/continuing tasks this long after the job started, so the
+# scoring below always runs inside the 6 h job limit.
+T0=${HARDENING_T0:-$(date +%s)}
+DEADLINE=$((T0 + ${HARDENING_TRAIN_SECONDS:-19200}))
+
 # Fail fast: every code path on a tiny budget, scored through the evaluators.
 rm -rf checkpoints/_hardening/_smoke
 python scripts/hardening/schedule.py --smoke
 python scripts/hardening/sandbox.py --smoke
 
-# Phase 1: the reference alone, then its train/test scores.
-python scripts/hardening/schedule.py --phases 1
+# One priority queue: reference, baselines, seeds, variants, training shortcut, width ablation.
+python scripts/hardening/schedule.py --deadline "$DEADLINE" || echo "WARNING: some hardening tasks failed or were cut"
+
+# The gym's own scores: reference runs only (checkpoints/<experiment>/<entry>).
 bash scripts/evaluate_train.sh
 bash scripts/evaluate_test.sh
-
-# Phases 2-3: baselines, seeds, variants, training shortcut, width ablation.
-python scripts/hardening/schedule.py --phases 2 3 || echo "WARNING: some hardening tasks failed"
 
 report=()
 for p in checkpoints/blender_low_memory/neural_primitives \
