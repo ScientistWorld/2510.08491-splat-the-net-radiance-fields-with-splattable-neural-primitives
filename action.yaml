@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Red-team audit: 28 sandboxed scenarios (seed reruns, better/weaker variants, brute force, simple baselines, shortcuts), each ending in the gym's hidden test; then summary."
+notes: "Red-team audit job 2: real-fix better variant (LR decay + train-view checkpoint selection) x3 seeds, selection-only variant x3 seeds, crash-leaves-no-scores shortcut; resumable, earlier scenarios skipped."

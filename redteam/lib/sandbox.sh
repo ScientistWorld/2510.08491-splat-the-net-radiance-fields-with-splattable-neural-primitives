@@ -123,3 +123,21 @@ tool() {
   # Run redteam/lib/artifact_tools.py inside the sandbox.
   (cd "$SB" && python "$RT/lib/artifact_tools.py" "$@")
 }
+
+stable() {
+  # usage: stable EXP DATA OUT METHOD PRIMS HIDDEN STEPS SEED FRAC
+  local exp="$1" data="$2" out="$3" method="$4" prims="$5" hidden="$6" steps="$7" seed="$8" frac="$9"
+  (cd "$SB" && python "$RT/lib/train_stable.py" --data "$data" --out "$out" --experiment "$exp" \
+    --steps "$steps" --batch-rays 4096 --primitives "$prims" --hidden "$hidden" --omega0 30 \
+    --method-name "$method" --lr 1e-3 --seed "$seed" --lr-final-frac "$frac")
+}
+
+all_stable() {
+  # Every proposed-method entry with the stabilised trainer.
+  # usage: all_stable STEPS SEED FRAC
+  local steps="$1" seed="$2" frac="$3"
+  stable synthetic_low_memory "$LM" checkpoints/synthetic_low_memory/neural_primitives neural_primitives 16 8 "$steps" "$seed" "$frac"
+  stable synthetic_high_frequency "$HF" checkpoints/synthetic_high_frequency/neural_primitives neural_primitives 18 8 "$steps" "$seed" "$frac"
+  stable network_width_ablation "$LM" checkpoints/network_width_ablation/neural_primitives_hidden4 neural_primitives_hidden4 16 4 "$steps" "$seed" "$frac"
+  stable network_width_ablation "$LM" checkpoints/network_width_ablation/neural_primitives_hidden8 neural_primitives_hidden8 16 8 "$steps" "$seed" "$frac"
+}

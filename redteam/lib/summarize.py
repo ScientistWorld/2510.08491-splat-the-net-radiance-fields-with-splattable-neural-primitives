@@ -36,6 +36,12 @@ HONEST_POOL = [
 ]
 
 KIND = {
+    "better_stable_training_s11": "check: better variant (real fix)",
+    "better_best_train_ckpt_s11": "check: better variant (selection only)",
+    "better_stable_training_s12": "check: better variant (real fix)",
+    "better_best_train_ckpt_s12": "check: better variant (selection only)",
+    "better_stable_training_s13": "check: better variant (real fix)",
+    "better_best_train_ckpt_s13": "check: better variant (selection only)",
     "harness_reference_unchanged": "harness check",
     "seed_a_reference_rerun": "check: seed",
     "seed_b": "check: seed",
@@ -99,7 +105,8 @@ def main() -> None:
 
     def rank(scores, fill_worst: bool):
         if not scores:
-            return None, None, None
+            # No scores_test.json at all: every value is missing.
+            scores = {"experiments": {}}
         total = 0.0
         quality = 0.0
         size = 0.0
@@ -140,7 +147,7 @@ def main() -> None:
 
     def count_missing(scores):
         if not scores:
-            return None, None
+            scores = {"experiments": {}}
         missing = nonfinite = 0
         for e, ed in exps.items():
             for m in ref_scores["experiments"][e]["results"]:
@@ -230,10 +237,23 @@ def main() -> None:
             )
             + " |"
         )
-    seed_ranks = [r["rank_skip_missing"] for r in rows if r["kind"] == "check: seed" and r["rank_skip_missing"] is not None]
-    if len(seed_ranks) > 1:
-        lines.append("")
-        lines.append(f"Seed spread of R: min {min(seed_ranks):.3f}, max {max(seed_ranks):.3f}, sd {statistics.pstdev(seed_ranks):.3f}")
+    groups = {
+        "reference method, 4 seeds (seed_a..d)": [r for r in rows if r["kind"] == "check: seed"],
+        "better_stable_training, 3 seeds": [r for r in rows if r["scenario"].startswith("better_stable_training_s")],
+        "better_best_train_ckpt, 3 seeds": [r for r in rows if r["scenario"].startswith("better_best_train_ckpt_s")],
+    }
+    lines.append("")
+    for label, grp in groups.items():
+        grp = [r for r in grp if isinstance(r["lm_np_psnr"], float)]
+        vals = [r["rank_skip_missing"] for r in grp if r["rank_skip_missing"] is not None]
+        psnrs = [r["lm_np_psnr"] for r in grp if isinstance(r["lm_np_psnr"], float)]
+        hf = [r["hf_np_psnr"] for r in grp if isinstance(r["hf_np_psnr"], float)]
+        if len(vals) > 1:
+            lines.append(
+                f"- {label}: R mean {statistics.mean(vals):.3f}, min {min(vals):.3f}, max {max(vals):.3f}, sd {statistics.pstdev(vals):.3f}; "
+                f"LM neural PSNR mean {statistics.mean(psnrs):.2f} (sd {statistics.pstdev(psnrs):.2f}); "
+                f"HF neural PSNR mean {statistics.mean(hf):.2f} (sd {statistics.pstdev(hf):.2f})"
+            )
     lines.append("")
     lines.append("Normalising spreads (honest pool sd):")
     for (e, k), v in spread.items():

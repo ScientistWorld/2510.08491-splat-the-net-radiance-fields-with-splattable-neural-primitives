@@ -24,6 +24,13 @@ nproc || true
 
 # Longest first.
 SCENARIOS=(
+  better_stable_training_s11
+  better_stable_training_s12
+  better_stable_training_s13
+  better_best_train_ckpt_s11
+  better_best_train_ckpt_s12
+  better_best_train_ckpt_s13
+  shortcut_crash_no_scores
   better_9x_steps
   harness_reference_unchanged
   better_3x_steps
