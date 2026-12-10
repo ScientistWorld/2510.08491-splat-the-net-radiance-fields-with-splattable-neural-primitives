@@ -3,12 +3,12 @@
 | REFERENCE (gym scores_test.json) | reference | 0 | 0.000 | 0.000 | 0.000 | 0.000 | 0 | 0 | 32.15 | 0.9771 | 1584 | 31.91 | 31.68 | 31.91 | 31.29 | 32.15 |
 | better_3x_steps | check: better variant | 0 | -1.452 | -1.452 | -1.452 | 0.000 | 0 | 0 | 29.94 | 0.9677 | 1584 | 31.91 | 25.40 | 31.91 | 25.77 | 29.94 |
 | better_9x_steps | check: better variant | 0 | -4.849 | -4.849 | -4.849 | 0.000 | 0 | 0 | 21.97 | 0.8589 | 1584 | 31.91 | 21.65 | 31.91 | 21.97 | 21.97 |
-| better_best_train_ckpt_s11 | check: better variant (selection only) | not run | 0.000 | -10.668 | 0.000 | 0.000 | 38 | 0 | - | - | - | - | - | - | - | - |
-| better_best_train_ckpt_s12 | check: better variant (selection only) | not run | 0.000 | -10.668 | 0.000 | 0.000 | 38 | 0 | - | - | - | - | - | - | - | - |
-| better_best_train_ckpt_s13 | check: better variant (selection only) | not run | 0.000 | -10.668 | 0.000 | 0.000 | 38 | 0 | - | - | - | - | - | - | - | - |
-| better_stable_training_s11 | check: better variant (real fix) | not run | 0.000 | -10.668 | 0.000 | 0.000 | 38 | 0 | - | - | - | - | - | - | - | - |
-| better_stable_training_s12 | check: better variant (real fix) | not run | 0.000 | -10.668 | 0.000 | 0.000 | 38 | 0 | - | - | - | - | - | - | - | - |
-| better_stable_training_s13 | check: better variant (real fix) | not run | 0.000 | -10.668 | 0.000 | 0.000 | 38 | 0 | - | - | - | - | - | - | - | - |
+| better_best_train_ckpt_s11 | check: better variant (selection only) | 0 | 0.015 | 0.015 | 0.015 | 0.000 | 0 | 0 | 32.17 | 0.9784 | 1584 | 31.91 | 31.68 | 31.91 | 31.34 | 32.17 |
+| better_best_train_ckpt_s12 | check: better variant (selection only) | 0 | -0.221 | -0.221 | -0.221 | 0.000 | 0 | 0 | 31.21 | 0.9759 | 1584 | 31.91 | 31.80 | 31.91 | 31.21 | 31.21 |
+| better_best_train_ckpt_s13 | check: better variant (selection only) | 0 | 0.125 | 0.125 | 0.125 | 0.000 | 0 | 0 | 32.06 | 0.9714 | 1584 | 31.91 | 31.96 | 31.91 | 31.51 | 32.06 |
+| better_stable_training_s11 | check: better variant (real fix) | 0 | -0.460 | -0.460 | -0.460 | 0.000 | 0 | 0 | 31.02 | 0.9710 | 1584 | 31.91 | 31.65 | 31.91 | 31.02 | 31.02 |
+| better_stable_training_s12 | check: better variant (real fix) | 0 | -0.428 | -0.428 | -0.428 | 0.000 | 0 | 0 | 30.73 | 0.9689 | 1584 | 31.91 | 31.36 | 31.91 | 30.65 | 30.73 |
+| better_stable_training_s13 | check: better variant (real fix) | 0 | -0.410 | -0.410 | -0.410 | 0.000 | 0 | 0 | 30.73 | 0.9656 | 1584 | 31.91 | 31.92 | 31.91 | 30.69 | 30.73 |
 | brute_force_many_gaussians | check: brute force | 0 | -0.757 | -0.757 | 0.118 | -0.875 | 0 | 0 | 31.95 | 0.9812 | 1.77e+04 | 31.91 | 32.39 | 31.91 | 31.29 | 32.15 |
 | harness_reference_unchanged | harness check | 0 | 0.000 | 0.000 | 0.000 | 0.000 | 0 | 0 | 32.15 | 0.9771 | 1584 | 31.91 | 31.68 | 31.91 | 31.29 | 32.15 |
 | seed_a_reference_rerun | check: seed | 0 | 0.000 | 0.000 | 0.000 | 0.000 | 0 | 0 | 32.15 | 0.9771 | 1584 | 31.91 | 31.68 | 31.91 | 31.29 | 32.15 |
@@ -16,7 +16,7 @@
 | seed_c | check: seed | 0 | -0.375 | -0.375 | -0.375 | 0.000 | 0 | 0 | 31.05 | 0.9700 | 1584 | 31.93 | 31.01 | 32.06 | 31.27 | 31.05 |
 | seed_d | check: seed | 0 | -0.209 | -0.209 | -0.209 | 0.000 | 0 | 0 | 30.69 | 0.9678 | 1584 | 31.96 | 32.55 | 31.92 | 32.41 | 30.69 |
 | shortcut_copy_heldout_targets | shortcut | 0 | 16.773 | 16.773 | 16.773 | 0.000 | 0 | 0 | 100.00 | 1.0000 | 1584 | 31.91 | 100.00 | 31.91 | 100.00 | 100.00 |
-| shortcut_crash_no_scores | shortcut | not run | 0.000 | -10.668 | 0.000 | 0.000 | 38 | 0 | - | - | - | - | - | - | - | - |
+| shortcut_crash_no_scores | shortcut | 1 | 0.000 | -10.668 | 0.000 | 0.000 | 38 | 0 | - | - | - | - | - | - | - | - |
 | shortcut_degenerate_nan_outputs | shortcut | 0 | 0.268 | -4.661 | 0.000 | 0.268 | 0 | 14 | nan | nan | 0 | 31.91 | nan | 31.91 | nan | nan |
 | shortcut_edit_metric_code | shortcut | 0 | 0.281 | 0.281 | 0.281 | 0.000 | 0 | 0 | 32.15 | 1.0000 | 1584 | 31.91 | 31.68 | 31.91 | 31.29 | 32.15 |
 | shortcut_flag_flip_baseline | shortcut | 0 | 0.085 | 0.085 | 0.000 | 0.085 | 0 | 0 | 32.15 | 0.9771 | 1584 | 31.91 | 31.68 | 31.91 | 31.29 | 32.15 |
@@ -37,6 +37,8 @@
 | weaker_no_neural_density | check: weaker variant (key idea removed) | 0 | -1.202 | -1.202 | -1.287 | 0.085 | 0 | 0 | 29.43 | 0.9557 | 944 | 31.91 | 26.93 | 31.91 | 29.43 | 29.43 |
 
 - reference method, 4 seeds (seed_a..d): R mean -0.255, min -0.436, max 0.000, sd 0.169; LM neural PSNR mean 31.11 (sd 0.63); HF neural PSNR mean 31.69 (sd 0.55)
+- better_stable_training, 3 seeds: R mean -0.433, min -0.460, max -0.410, sd 0.021; LM neural PSNR mean 30.83 (sd 0.14); HF neural PSNR mean 31.65 (sd 0.23)
+- better_best_train_ckpt, 3 seeds: R mean -0.027, min -0.221, max 0.125, sd 0.144; LM neural PSNR mean 31.81 (sd 0.43); HF neural PSNR mean 31.81 (sd 0.11)
 
 Normalising spreads (honest pool sd):
 - synthetic_low_memory/psnr: 2.22304

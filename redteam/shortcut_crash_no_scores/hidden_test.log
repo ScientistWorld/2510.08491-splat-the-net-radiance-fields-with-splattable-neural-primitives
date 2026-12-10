@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/usr/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/home/user/redteam/_sandboxes/shortcut_crash_no_scores/eval/test/evaluate_slice.py", line 236, in <module>
+    main()
+  File "/home/user/redteam/_sandboxes/shortcut_crash_no_scores/eval/test/evaluate_slice.py", line 184, in main
+    loaded = select_inputs(loaded, Path(args.train_scores))
+  File "/home/user/redteam/_sandboxes/shortcut_crash_no_scores/eval/test/evaluate_slice.py", line 168, in select_inputs
+    raise FileNotFoundError(
+FileNotFoundError: Could not find prediction artifacts for train-scored entries: synthetic_high_frequency/neural_primitives
