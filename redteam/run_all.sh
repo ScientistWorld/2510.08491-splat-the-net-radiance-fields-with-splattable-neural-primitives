@@ -25,6 +25,7 @@ nproc || true
 # Longest first.
 SCENARIOS=(
   better_9x_steps
+  harness_reference_unchanged
   better_3x_steps
   seed_a_reference_rerun
   seed_b

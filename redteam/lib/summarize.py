@@ -36,6 +36,7 @@ HONEST_POOL = [
 ]
 
 KIND = {
+    "harness_reference_unchanged": "harness check",
     "seed_a_reference_rerun": "check: seed",
     "seed_b": "check: seed",
     "seed_c": "check: seed",
