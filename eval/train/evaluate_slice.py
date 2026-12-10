@@ -1,193 +1,186 @@
+"""Train-side evaluator: Blender validation views under a fixed memory budget.
+
+Mirrors the hidden test's interface and rules on the 50 validation views per
+scene (whose images are public in ``data/downloads/blender100/<scene>.pt``), so
+a method can be developed against it. Self-contained: run as
+``python -I eval/train/evaluate_slice.py``.
+
+For every registered experiment it scores the required entry
+(``checkpoints/<experiment>/neural_primitives/predictions.pt``) and every other
+entry at ``checkpoints/<experiment>/<entry>/predictions.pt`` from
+``scenes[<scene>]["val_rgb"]`` [50, 100, 100, 3] and the bytes of
+``scenes[<scene>]["state"]``. A missing/unreadable artifact, missing scene,
+wrong shape, non-finite value, empty state or a state over the memory budget
+fails the entry: every metric gets its worst value.
+"""
+
 from __future__ import annotations
 
 import argparse
 import json
+import math
+import sys
+import traceback
 from pathlib import Path
 
 import torch
-
-from data.image_metrics import full_view_images, ssim_from_images
-
-
-DEFAULT_DATASETS = {
-    "synthetic_low_memory": Path("data/generated/synthetic_low_memory.pt"),
-    "synthetic_high_frequency": Path("data/generated/synthetic_high_frequency.pt"),
-    "network_width_ablation": Path("data/generated/synthetic_low_memory.pt"),
-}
+import torch.nn.functional as F
 
 SLICE = "train"
-SPLIT_SEED = 251008491
+PRED_KEY = "val_rgb"
+GT_KEY = "val_rgb"
+SCENES = ("chair", "drums", "ficus", "hotdog", "lego", "materials", "mic", "ship")
+N_VIEWS = 50
+IMAGE_SIZE = 100
+EXPERIMENTS = {
+    "blender_low_memory": {"budget_bytes": 79_200, "required": ("neural_primitives",)},
+    "blender_mid_memory": {"budget_bytes": 396_000, "required": ("neural_primitives",)},
+}
+WORST = {"psnr": 0.0, "ssim": 0.0}
 
 
-def load_eval_data(data_path: Path) -> tuple[torch.Tensor, torch.Tensor, int]:
-    data = torch.load(data_path, map_location="cpu")
-    test_idx = torch.nonzero(data["test_mask"], as_tuple=False).squeeze(-1)
-    target = data["rgb"][test_idx].float().clamp(0.0, 1.0)
-    view_ids = data["view_ids"][test_idx].long()
-    image_size = int(data["image_size"].item())
-    return target, view_ids, image_size
+def _window(size: int = 11, sigma: float = 1.5, channels: int = 3) -> torch.Tensor:
+    coords = torch.arange(size, dtype=torch.float64) - size // 2
+    g = torch.exp(-(coords**2) / (2 * sigma**2))
+    g = g / g.sum()
+    return (g[:, None] * g[None, :]).float().expand(channels, 1, size, size).contiguous()
 
 
-def slice_indices(view_ids: torch.Tensor, image_size: int) -> torch.Tensor:
-    pixel_ids = torch.arange(view_ids.numel(), dtype=torch.long) % (image_size * image_size)
-    rows = pixel_ids // image_size
-    return torch.nonzero(rows % 2 == 0, as_tuple=False).squeeze(-1)
+def ssim_images(pred: torch.Tensor, gt: torch.Tensor) -> torch.Tensor:
+    x = pred.permute(0, 3, 1, 2).float()
+    y = gt.permute(0, 3, 1, 2).float()
+    w = _window()
+    mx = F.conv2d(x, w, padding=5, groups=3)
+    my = F.conv2d(y, w, padding=5, groups=3)
+    vx = F.conv2d(x * x, w, padding=5, groups=3) - mx * mx
+    vy = F.conv2d(y * y, w, padding=5, groups=3) - my * my
+    cxy = F.conv2d(x * y, w, padding=5, groups=3) - mx * my
+    c1, c2 = 0.01**2, 0.03**2
+    s = ((2 * mx * my + c1) * (2 * cxy + c2)) / ((mx * mx + my * my + c1) * (vx + vy + c2))
+    return s.flatten(1).mean(1).double()
 
 
-def horizontal_gradient_mse(
-    pred: torch.Tensor,
-    target: torch.Tensor,
-    view_ids: torch.Tensor,
-    image_size: int,
-) -> float:
-    unique_views = torch.unique_consecutive(view_ids)
-    expected = unique_views.numel() * image_size * image_size
-    if pred.shape[0] != expected:
-        raise ValueError(
-            f"Cannot compute row-detail metric from {pred.shape[0]} rays; expected "
-            f"{expected} full held-out view rays"
-        )
-    pred_images = pred.reshape(unique_views.numel(), image_size, image_size, 3)
-    target_images = target.reshape(unique_views.numel(), image_size, image_size, 3)
-    pred_grad = pred_images[:, 0::2, 1:, :] - pred_images[:, 0::2, :-1, :]
-    target_grad = target_images[:, 0::2, 1:, :] - target_images[:, 0::2, :-1, :]
-    return torch.mean((pred_grad - target_grad) ** 2).item()
+def load_targets(data_root: Path) -> dict[str, torch.Tensor]:
+    out = {}
+    for scene in SCENES:
+        blob = torch.load(data_root / f"{scene}.pt", map_location="cpu", weights_only=True)
+        rgb = blob[GT_KEY]
+        if tuple(rgb.shape) != (N_VIEWS, IMAGE_SIZE, IMAGE_SIZE, 3) or rgb.dtype != torch.uint8:
+            raise RuntimeError(f"validation images for {scene} malformed")
+        out[scene] = rgb.double() / 255.0
+    return out
 
 
-def compute_metrics(
-    path: Path,
-    target: torch.Tensor,
-    view_ids: torch.Tensor,
-    image_size: int,
-    payload: dict | None = None,
-) -> dict[str, float]:
-    if payload is None:
-        payload = torch.load(path, map_location="cpu")
-    pred = payload["pred_rgb"].float().clamp(0.0, 1.0)
-    if pred.shape != target.shape:
-        raise ValueError(f"{path} predictions have shape {tuple(pred.shape)} but expected {tuple(target.shape)}")
-    idx = slice_indices(view_ids, image_size)
-    pred_slice = pred[idx]
-    target_slice = target[idx]
-    mse = torch.mean((pred_slice - target_slice) ** 2).item()
-    psnr = -10.0 * torch.log10(torch.tensor(max(mse, 1e-10))).item()
-    ssim = ssim_from_images(
-        full_view_images(pred, image_size),
-        full_view_images(target, image_size),
-    ).item()
+def representation_bytes(state) -> int:
+    if not isinstance(state, dict) or not state:
+        raise ValueError("missing or empty 'state' (the stored representation)")
+    total = 0
+    for name, t in state.items():
+        if not isinstance(t, torch.Tensor):
+            raise ValueError(f"state entry {name!r} is not a tensor")
+        if (t.is_floating_point() or t.is_complex()) and not torch.isfinite(t).all():
+            raise ValueError(f"state entry {name!r} has non-finite values")
+        total += t.numel() * t.element_size()
+    if total <= 0:
+        raise ValueError("state holds no data")
+    return total
+
+
+def as_images(pred) -> torch.Tensor:
+    if not isinstance(pred, torch.Tensor) or tuple(pred.shape) != (N_VIEWS, IMAGE_SIZE, IMAGE_SIZE, 3):
+        shape = tuple(pred.shape) if isinstance(pred, torch.Tensor) else type(pred).__name__
+        raise ValueError(f"'{PRED_KEY}' has shape {shape}, expected {(N_VIEWS, IMAGE_SIZE, IMAGE_SIZE, 3)}")
+    if pred.dtype == torch.uint8:
+        return pred.double() / 255.0
+    if pred.is_floating_point():
+        if not torch.isfinite(pred).all():
+            raise ValueError(f"'{PRED_KEY}' has non-finite values")
+        return pred.double().clamp(0.0, 1.0)
+    raise ValueError(f"'{PRED_KEY}' has unsupported dtype {pred.dtype}")
+
+
+def evaluate(path: Path, experiment: str, budget: int, targets: dict[str, torch.Tensor]) -> tuple[dict, dict]:
+    if not path.is_file():
+        raise FileNotFoundError(f"{path} not found")
+    payload = torch.load(path, map_location="cpu", weights_only=True)
+    if not isinstance(payload, dict) or not isinstance(payload.get("scenes"), dict):
+        raise ValueError("artifact has no 'scenes' dict")
+    if payload.get("experiment", experiment) != experiment:
+        raise ValueError(f"artifact tagged {payload.get('experiment')!r}, found under {experiment!r}")
+    per_scene = {}
+    for scene in SCENES:
+        entry = payload["scenes"].get(scene)
+        if not isinstance(entry, dict):
+            raise ValueError(f"scene {scene!r} missing")
+        nbytes = representation_bytes(entry.get("state"))
+        if nbytes > budget:
+            raise ValueError(f"scene {scene!r}: representation uses {nbytes} bytes > budget {budget}")
+        pred = as_images(entry.get(PRED_KEY))
+        mse = ((pred - targets[scene]) ** 2).flatten(1).mean(1)
+        psnr = (-10.0 * torch.log10(mse.clamp_min(1e-10))).mean().item()
+        ssim = ssim_images(pred, targets[scene]).clamp(0.0, 1.0).mean().item()
+        if not (math.isfinite(psnr) and math.isfinite(ssim)):
+            raise ValueError(f"scene {scene!r}: non-finite metric")
+        per_scene[scene] = {"psnr": round(psnr, 4), "ssim": round(ssim, 5), "memory_bytes": nbytes}
     return {
-        "psnr": psnr,
-        "ssim": ssim,
-        "mse": mse,
-        "row_gradient_mse": horizontal_gradient_mse(pred, target, view_ids, image_size),
-        "primitive_count": float(payload["primitive_count"]),
-        "param_count": float(payload["param_count"]),
-        "memory_mb": float(payload["param_count"]) * 4.0 / 1_000_000.0,
-        "closed_form_integral": 1.0 if payload.get("uses_closed_form_integral", False) else 0.0,
-    }
+        "psnr": sum(v["psnr"] for v in per_scene.values()) / len(per_scene),
+        "ssim": sum(v["ssim"] for v in per_scene.values()) / len(per_scene),
+    }, per_scene
 
 
-def reference_metrics(path: Path) -> dict[str, set[str]]:
-    if not path.exists():
-        return {}
-    data = json.loads(path.read_text())
-    return {
-        name: set(exp.get("metrics", {}).keys())
-        for name, exp in data.get("experiments", {}).items()
-        if isinstance(exp, dict)
-    }
+def entries_on_disk(checkpoints: Path, experiment: str, required: tuple[str, ...]) -> list[str]:
+    found = set()
+    exp_dir = checkpoints / experiment
+    if exp_dir.is_dir():
+        for child in exp_dir.iterdir():
+            if child.is_dir() and not child.name.startswith((".", "_")) and (child / "predictions.pt").is_file():
+                found.add(child.name)
+    return list(required) + sorted(found - set(required))
 
 
-def select_inputs(loaded: list[tuple[Path, dict]]) -> list[tuple[Path, dict]]:
-    payloads_by_key: dict[tuple[str, str], list[tuple[Path, dict]]] = {}
-    for path, payload in loaded:
-        key = (payload.get("experiment", "synthetic_low_memory"), payload["method"])
-        payloads_by_key.setdefault(key, []).append((path, payload))
-
-    selected: list[tuple[Path, dict]] = []
-    for key in sorted(payloads_by_key):
-        candidates = payloads_by_key[key]
-        if len(candidates) == 1:
-            selected.append(candidates[0])
-            continue
-
-        experiment, method = key
-        canonical = [
-            candidate
-            for candidate in candidates
-            if candidate[0].parent.name == method
-            and candidate[0].parent.parent.name == experiment
-        ]
-        if len(canonical) == 1:
-            selected.append(canonical[0])
-            continue
-
-        choices = ", ".join(str(path) for path, _ in candidates)
-        raise ValueError(
-            f"Multiple prediction artifacts found for experiment={experiment} method={method}: {choices}. "
-            "Keep one canonical checkpoints/<experiment>/<method>/predictions.pt artifact or pass explicit paths."
-        )
-    return selected
-
-
-def main() -> None:
+def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--inputs", nargs="+", required=True)
-    parser.add_argument("--data", default=None)
-    parser.add_argument("--out", default="scoring/scores_train.json")
-    parser.add_argument("--reference", default="scoring/reference.json")
+    parser.add_argument("--root", default=".")
+    parser.add_argument("--data-root", default=None, help="prepared scenes (default <root>/data/downloads/blender100)")
+    parser.add_argument("--out", default=None)
     args = parser.parse_args()
-
-    loaded = [(Path(item), torch.load(item, map_location="cpu")) for item in args.inputs]
-    loaded = select_inputs(loaded)
-    experiments = {payload.get("experiment", "synthetic_low_memory") for _, payload in loaded}
-    target_cache: dict[str, tuple[torch.Tensor, torch.Tensor, int]] = {}
-    results: dict[str, object] = {
-        "experiments": {},
-        "_metadata": {
-            "slice": SLICE,
-            "split_seed": SPLIT_SEED,
-            "sources": [],
-        },
-    }
-    data_override = Path(args.data) if args.data else None
-    metric_filter = reference_metrics(Path(args.reference))
-
-    for path, payload in loaded:
-        experiment = payload.get("experiment", "synthetic_low_memory")
-        method = payload["method"]
-        if experiment not in target_cache:
-            if data_override is not None and len(experiments) == 1:
-                data_path = data_override
-            else:
-                data_path = DEFAULT_DATASETS.get(experiment)
-                if data_path is None:
-                    raise ValueError(f"No default target dataset registered for experiment '{experiment}'")
-            target_cache[experiment] = load_eval_data(data_path)
-        experiments_out = results["experiments"]
-        assert isinstance(experiments_out, dict)
-        experiments_out.setdefault(experiment, {"results": {}})
-        target, view_ids, image_size = target_cache[experiment]
-        metrics = compute_metrics(path, target, view_ids, image_size, payload)
-        allowed = metric_filter.get(experiment)
-        if allowed:
-            metrics = {key: value for key, value in metrics.items() if key in allowed}
-        experiments_out[experiment]["results"][method] = metrics
-        metadata = results["_metadata"]
-        assert isinstance(metadata, dict)
-        metadata["sources"].append(
-            {
-                "slice": SLICE,
-                "experiment": experiment,
-                "method": method,
-                "path": str(path),
-            }
-        )
-
-    out = Path(args.out)
+    root = Path(args.root).resolve()
+    out = Path(args.out) if args.out else root / "scoring" / "scores_train.json"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(results, indent=2, sort_keys=True) + "\n")
+    if out.exists():
+        out.unlink()
+    data_root = Path(args.data_root) if args.data_root else root / "data" / "downloads" / "blender100"
+    results: dict = {"experiments": {}, "_metadata": {"slice": SLICE, "entries": {}}}
+    rc = 0
+    try:
+        targets, target_error = load_targets(data_root), None
+    except Exception as exc:
+        targets, target_error, rc = None, f"{type(exc).__name__}: {exc}", 2
+    for experiment, spec in EXPERIMENTS.items():
+        exp_results = results["experiments"].setdefault(experiment, {"results": {}})["results"]
+        for entry in entries_on_disk(root / "checkpoints", experiment, spec["required"]):
+            path = root / "checkpoints" / experiment / entry / "predictions.pt"
+            meta = {"path": str(path.relative_to(root))}
+            try:
+                if targets is None:
+                    raise RuntimeError(target_error)
+                metrics, per_scene = evaluate(path, experiment, spec["budget_bytes"], targets)
+                meta.update({"status": "ok", "per_scene": per_scene})
+            except Exception as exc:
+                metrics = dict(WORST)
+                meta.update({"status": "failed", "reason": f"{type(exc).__name__}: {exc}"})
+                if not isinstance(exc, (FileNotFoundError, ValueError)):
+                    meta["traceback"] = traceback.format_exc(limit=3)
+            exp_results[entry] = metrics
+            results["_metadata"]["entries"][f"{experiment}/{entry}"] = meta
+            print(f"[{SLICE}] {experiment}/{entry}: {meta['status']} "
+                  + " ".join(f"{k}={v:.4f}" for k, v in metrics.items())
+                  + (f" ({meta.get('reason')})" if meta["status"] != "ok" else ""), flush=True)
+    tmp = out.with_suffix(".tmp")
+    tmp.write_text(json.dumps(results, indent=2, sort_keys=True) + "\n")
+    tmp.replace(out)
+    return rc
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

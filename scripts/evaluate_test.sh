@@ -1,31 +1,16 @@
 #!/bin/bash
-# Held-out test-slice evaluation entry point.
+# Hidden-test evaluation. Run with no arguments.
 #
-# Mirrors scripts/evaluate.sh's artifact contract. With no explicit artifact
-# arguments, this scores the same experiment/method entries that appear in
-# scoring/scores_train.json, using prediction artifacts discovered on disk.
+# Scores every entry checkpoints/<experiment>/<entry>/predictions.pt of every
+# registered experiment (and the required entry `neural_primitives`, which gets
+# worst values if absent) on the held-out Blender test views, whose images live
+# only in eval/test/. Writes scoring/scores_test.json (deleted first).
+# The evaluator runs in isolated mode (python -I): it imports nothing from the
+# workspace, so only eval/test/ determines the scores.
 
 set -e
 
-cd /home/user
+cd "$(dirname "$0")/.."
 
 mkdir -p scoring
-DATA_PATH="${DATA_PATH:-}"
-TRAIN_SCORES="${TRAIN_SCORES:-scoring/scores_train.json}"
-
-if [ "$#" -eq 0 ]; then
-  mapfile -t inputs < <(find checkpoints -type f -name predictions.pt | sort)
-else
-  inputs=("$@")
-fi
-
-if [ "${#inputs[@]}" -eq 0 ]; then
-  echo "No prediction artifacts found. Expected checkpoints/**/predictions.pt or explicit paths." >&2
-  exit 1
-fi
-
-if [ -n "$DATA_PATH" ]; then
-  python -m eval.test.evaluate_slice --inputs "${inputs[@]}" --data "$DATA_PATH" --out scoring/scores_test.json --train-scores "$TRAIN_SCORES"
-else
-  python -m eval.test.evaluate_slice --inputs "${inputs[@]}" --out scoring/scores_test.json --train-scores "$TRAIN_SCORES"
-fi
+python -I eval/test/evaluate_slice.py --root . --out scoring/scores_test.json

@@ -1,103 +1,61 @@
 {
   "experiments": {
-    "synthetic_low_memory": {
-      "description": "Synthetic NeRF low-memory comparison from Table 1 at the 0.1 MB budget; reproduced here on a procedural scaled scene.",
-      "notes": "PSNR and SSIM values are from the paper's Synthetic NeRF Table 1 at the 0.1 MB memory budget. MSE values are derived on the same normalized-RGB scale for comparison. The procedural reproduction uses much smaller actual representation and parameter counts; row_gradient_mse is a benchmark-local metric with no paper-reported value.",
-      "weight": 0.55,
+    "blender_low_memory": {
+      "description": "Novel-view synthesis on the 8 NeRF Synthetic (Blender) scenes under the paper's tightest memory budget (Table 1, 0.1 MB column; Table 5 rows 1-2): 200 neural primitives vs 500 3D Gaussians.",
+      "notes": "Paper numbers are Table 1 (0.1 MB), averaged over the 8 scenes at 800x800 with 100k (neural) / 30k (3DGS) iterations. The gym runs the same scenes, splits and primitive counts at 100x100 (each pixel the average of an 8x8 block), on 50 of the 200 test views (every 4th), with 15k / 4.5k iterations. The ranked memory budget is the reference's own footprint: 79,200 bytes per scene (200 primitives x 99 float32 parameters); the paper's 3DGS configuration (500 x 59 parameters = 118,000 bytes) exceeds it and is reported as a baseline only. LPIPS is not measured.",
+      "weight": 0.6,
       "primary_metric": "psnr",
       "metrics": {
-        "psnr": {"higher_is_better": true, "coefficient": 1.0, "description": "Novel-view reconstruction fidelity on the slice."},
-        "ssim": {"higher_is_better": true, "coefficient": 0.4, "description": "Structural similarity of full held-out views."},
-        "mse": {"higher_is_better": false, "coefficient": -0.5, "description": "Pixel-level reconstruction error on the slice."},
-        "row_gradient_mse": {"higher_is_better": false, "coefficient": -0.35, "description": "Horizontal color-gradient error that penalizes smoothing or memorizing only low-frequency appearance."},
-        "primitive_count": {"higher_is_better": false, "coefficient": -0.2, "description": "Representation-size constraint measured by the number of primitives used."},
-        "param_count": {"higher_is_better": false, "coefficient": -0.2, "description": "Representation-size constraint measured by learned scalar parameters."},
-        "closed_form_integral": {"higher_is_better": true, "coefficient": 0.1, "description": "Constraint indicator for preserving the closed-form primitive integration property."}
+        "psnr": {"higher_is_better": true, "coefficient": 1.0, "description": "Mean over scenes of the mean per-image PSNR (dB) on the held-out views."},
+        "ssim": {"higher_is_better": true, "coefficient": 0.5, "description": "Mean over scenes of the mean per-image SSIM (11x11 Gaussian window) on the held-out views."}
       },
       "results": {
-        "gaussian_primitives": {
-          "type": "baseline",
-          "psnr": 23.1,
-          "ssim": 0.843,
-          "mse": 0.0049,
-          "primitive_count": 500,
-          "param_count": 29500,
-          "closed_form_integral": 0
-        },
-        "neural_primitives": {
-          "type": "proposed",
-          "psnr": 24.7,
-          "ssim": 0.879,
-          "mse": 0.0034,
-          "primitive_count": 200,
-          "param_count": 19800,
-          "closed_form_integral": 1
-        }
+        "gaussian_primitives": {"type": "baseline", "psnr": 23.1, "ssim": 0.843},
+        "gaussian_primitives_equal_memory": {"type": "baseline"},
+        "neural_primitives": {"type": "proposed", "psnr": 24.7, "ssim": 0.879}
       }
     },
-    "synthetic_high_frequency": {
-      "description": "Synthetic NeRF constrained-memory comparison from Table 1 at the 0.4 MB budget; reproduced here on a higher-frequency procedural scaled scene.",
-      "notes": "PSNR and SSIM values are from the paper's Synthetic NeRF Table 1 at the 0.4 MB memory budget. MSE values are derived on the same normalized-RGB scale for comparison. The high-frequency procedural scene is a scaled replacement benchmark; row_gradient_mse is a benchmark-local metric with no paper-reported value.",
-      "weight": 0.30,
+    "blender_mid_memory": {
+      "description": "Novel-view synthesis on the 8 NeRF Synthetic scenes at the paper's 0.4 MB memory budget (Table 1, 0.4 MB column): 1000 neural primitives vs 2000 3D Gaussians.",
+      "notes": "Paper numbers are Table 1 (0.4 MB) at 800x800. Same scaled protocol as blender_low_memory. Ranked memory budget: 396,000 bytes per scene (1000 primitives x 99 float32 parameters); the paper's 3DGS configuration (2000 x 59 parameters = 472,000 bytes) is reported as a baseline only.",
+      "weight": 0.4,
       "primary_metric": "psnr",
       "metrics": {
-        "psnr": {"higher_is_better": true, "coefficient": 1.0, "description": "Novel-view reconstruction fidelity on the slice."},
-        "ssim": {"higher_is_better": true, "coefficient": 0.4, "description": "Structural similarity of full held-out views."},
-        "mse": {"higher_is_better": false, "coefficient": -0.5, "description": "Pixel-level reconstruction error on the slice."},
-        "row_gradient_mse": {"higher_is_better": false, "coefficient": -0.35, "description": "Horizontal color-gradient error that penalizes smoothing or memorizing only low-frequency appearance."},
-        "primitive_count": {"higher_is_better": false, "coefficient": -0.2, "description": "Representation-size constraint measured by the number of primitives used."},
-        "param_count": {"higher_is_better": false, "coefficient": -0.2, "description": "Representation-size constraint measured by learned scalar parameters."},
-        "closed_form_integral": {"higher_is_better": true, "coefficient": 0.1, "description": "Constraint indicator for preserving the closed-form primitive integration property."}
+        "psnr": {"higher_is_better": true, "coefficient": 1.0, "description": "Mean over scenes of the mean per-image PSNR (dB) on the held-out views."},
+        "ssim": {"higher_is_better": true, "coefficient": 0.5, "description": "Mean over scenes of the mean per-image SSIM (11x11 Gaussian window) on the held-out views."}
       },
       "results": {
-        "gaussian_primitives": {
-          "type": "baseline",
-          "psnr": 25.6,
-          "ssim": 0.882,
-          "mse": 0.0028,
-          "primitive_count": 2000,
-          "param_count": 118000,
-          "closed_form_integral": 0
-        },
-        "neural_primitives": {
-          "type": "proposed",
-          "psnr": 27.6,
-          "ssim": 0.916,
-          "mse": 0.0017,
-          "primitive_count": 1000,
-          "param_count": 99000,
-          "closed_form_integral": 1
-        }
-      }
-    },
-    "network_width_ablation": {
-      "description": "Ablation of neural density hidden width from Table 3 at omega0=30; reproduced on the low-memory procedural scene.",
-      "notes": "PSNR and memory values are from the paper's Table 3 at omega0=30 for N_sigma 4 and 8. The procedural reproduction reports actual float32 parameter memory in scores.json, and row_gradient_mse is benchmark-local with no paper-reported value.",
-      "weight": 0.15,
-      "primary_metric": "psnr",
-      "metrics": {
-        "psnr": {"higher_is_better": true, "coefficient": 1.0, "description": "Novel-view reconstruction fidelity on the slice."},
-        "mse": {"higher_is_better": false, "coefficient": -0.5, "description": "Pixel-level reconstruction error on the slice."},
-        "row_gradient_mse": {"higher_is_better": false, "coefficient": -0.35, "description": "Horizontal color-gradient error that penalizes smoothing or memorizing only low-frequency appearance."},
-        "memory_mb": {"higher_is_better": false, "coefficient": -0.2, "description": "Representation-size constraint expressed as float32 parameter memory."},
-        "closed_form_integral": {"higher_is_better": true, "coefficient": 0.1, "description": "Constraint indicator for preserving the closed-form primitive integration property."}
-      },
-      "results": {
-        "neural_primitives_hidden4": {
-          "type": "proposed",
-          "psnr": 27.33,
-          "mse": 0.00185,
-          "memory_mb": 73,
-          "closed_form_integral": 1
-        },
-        "neural_primitives_hidden8": {
-          "type": "proposed",
-          "psnr": 27.54,
-          "mse": 0.00176,
-          "memory_mb": 92,
-          "closed_form_integral": 1
-        }
+        "gaussian_primitives": {"type": "baseline", "psnr": 25.6, "ssim": 0.882},
+        "gaussian_primitives_equal_memory": {"type": "baseline"},
+        "neural_primitives": {"type": "proposed", "psnr": 27.6, "ssim": 0.916}
       }
     }
+  },
+  "_paper_reported": {
+    "_note": "Paper results the gym does not score (different budgets, LPIPS, other datasets). Kept verbatim for reference.",
+    "table1_synthetic_nerf": {
+      "columns_mb": [0.1, 0.4, 1.0, 2.0, 4.0, "unlimited"],
+      "3dgs": {"psnr": [23.1, 25.6, 27.2, 28.4, 29.6, 33.3], "ssim": [0.843, 0.882, 0.907, 0.925, 0.941, 0.970], "lpips": [0.249, 0.174, 0.129, 0.098, 0.072, 0.031]},
+      "ours": {"psnr": [24.7, 27.6, 28.9, 30.4, 31.4, 33.4], "ssim": [0.879, 0.916, 0.932, 0.948, 0.956, 0.967], "lpips": [0.161, 0.097, 0.073, 0.051, 0.039, 0.032]}
+    },
+    "table5_psnr_per_scene": {
+      "scenes": ["chair", "drums", "ficus", "hotdog", "lego", "materials", "mic", "ship"],
+      "3dgs_500_prims": [22.91, 19.09, 22.39, 25.55, 20.99, 22.99, 27.59, 23.32],
+      "ours_200_prims": [24.60, 20.27, 23.87, 29.37, 22.56, 24.20, 28.39, 24.23],
+      "3dgs_10k_prims": [29.19, 23.56, 29.68, 32.31, 26.72, 27.28, 31.19, 27.03],
+      "ours_5k_prims": [31.24, 24.67, 32.86, 34.71, 29.33, 28.06, 34.01, 28.26],
+      "3dgs_nolimit": [35.83, 26.15, 34.87, 37.72, 35.78, 30.00, 35.36, 30.80],
+      "ours_nolimit": [34.58, 26.13, 34.81, 37.38, 35.41, 30.91, 36.16, 31.44]
+    },
+    "table3_width_ablation_mipnerf360": {
+      "_note": "PSNR, all Mip-NeRF360 scenes, resumed from a pretrained checkpoint; memory in MB.",
+      "n_sigma": [4, 8, 16],
+      "mem_mb": [73, 92, 129],
+      "psnr_omega0_1": [26.35, 26.32, 26.19],
+      "psnr_omega0_10": [27.29, 27.42, 27.46],
+      "psnr_omega0_30": [27.33, 27.54, 27.62],
+      "psnr_omega0_50": [27.12, 27.41, 27.55]
+    },
+    "table2_real_scenes_ours": {"mipnerf360": {"psnr": 27.21, "ssim": 0.791, "lpips": 0.216, "mem_mb": 93}, "tanks_temples": {"psnr": 23.59, "ssim": 0.846, "lpips": 0.162, "mem_mb": 80}, "deep_blending": {"psnr": 29.20, "ssim": 0.892, "lpips": 0.264, "mem_mb": 82}}
   }
 }

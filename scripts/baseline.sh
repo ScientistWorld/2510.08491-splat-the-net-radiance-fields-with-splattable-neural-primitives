@@ -1,44 +1,31 @@
 #!/bin/bash
-# Run a baseline method from the paper.
+# Train the 3D Gaussian primitive (3DGS) baseline on all 8 Blender scenes of one
+# experiment. Baseline artifacts go to checkpoints/baselines/<experiment>/<entry>/
+# so they are reported (scripts/evaluate.sh) but not ranked.
 #
-# Baselines are simple reference methods the paper compares against. 
-# Implement this only if applicable, i.e. the paper has baselines.
-# You do not need to implement all baselines to begin — 
-# just enough to validate that the evaluation pipeline works 
-# and provide a reference point. You can decide to expand more baselines later.
-# Each baseline must be actually run and scored through evaluate.sh
-# so the numbers are verified, not self-reported.
-# You can decide what this baseline script should do yourself.
-#
-# Usage:
-#   bash scripts/baseline.sh <name>
+# Usage: EXPERIMENT=blender_low_memory CONFIG=paper|equal_memory bash scripts/baseline.sh
+#   paper:        the paper's 3DGS primitive count (500 / 2000; more memory than the budget)
+#   equal_memory: as many Gaussians as fit the neural reference's memory (335 / 1677)
 
 set -e
 
-cd /home/user
+cd "$(dirname "$0")/.."
 
-DATA_PATH="${DATA_PATH:-data/generated/synthetic_views.pt}"
-IMAGE_SIZE="${IMAGE_SIZE:-40}"
-VIEWS="${VIEWS:-10}"
-RIPPLE_SCALE="${RIPPLE_SCALE:-1.0}"
-EXPERIMENT="${EXPERIMENT:-synthetic_low_memory}"
-OUT="${OUT:-checkpoints/gaussian_primitives}"
-STEPS="${STEPS:-1800}"
-BATCH_RAYS="${BATCH_RAYS:-4096}"
-GAUSSIAN_PRIMITIVES="${GAUSSIAN_PRIMITIVES:-30}"
-LR="${LR:-2e-3}"
-
-if [ ! -e "$DATA_PATH" ]; then
-  python -m data.synthetic_scene --out "$DATA_PATH" --image-size "$IMAGE_SIZE" --views "$VIEWS" --test-views 2 --ripple-scale "$RIPPLE_SCALE"
-fi
+EXPERIMENT="${EXPERIMENT:-blender_low_memory}"
+CONFIG="${CONFIG:-paper}"
+case "$EXPERIMENT/$CONFIG" in
+  blender_low_memory/paper) PRIMS=500; ENTRY=gaussian_primitives ;;
+  blender_low_memory/equal_memory) PRIMS=335; ENTRY=gaussian_primitives_equal_memory ;;
+  blender_mid_memory/paper) PRIMS=2000; ENTRY=gaussian_primitives ;;
+  blender_mid_memory/equal_memory) PRIMS=1677; ENTRY=gaussian_primitives_equal_memory ;;
+  *) echo "unknown experiment/config $EXPERIMENT/$CONFIG" >&2; exit 1 ;;
+esac
 
 python -m baseline.train_gaussian \
-  --data "$DATA_PATH" \
-  --out "$OUT" \
   --experiment "$EXPERIMENT" \
-  --steps "$STEPS" \
-  --batch-rays "$BATCH_RAYS" \
-  --primitives "$GAUSSIAN_PRIMITIVES" \
-  --lr "$LR"
-
-bash scripts/evaluate.sh "$OUT/predictions.pt"
+  --entry "${ENTRY_OVERRIDE:-$ENTRY}" \
+  --primitives "${GAUSSIAN_PRIMITIVES:-$PRIMS}" \
+  --steps "${STEPS:-4500}" \
+  --seed "${SEED:-0}" \
+  --out-root "${OUT_ROOT:-checkpoints/baselines}" \
+  "$@"

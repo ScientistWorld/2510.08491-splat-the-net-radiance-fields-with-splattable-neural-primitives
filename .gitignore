@@ -230,3 +230,8 @@ tmp/
 protocol.md
 *.egg-info
 core.[0-9]*
+
+# Hidden-test raw images (regenerate eval/test/gt_blender100.npz); fetched by scripts/download.sh
+eval/test/downloads/
+# The committed hidden-test ground truth
+!eval/test/gt_blender100.npz

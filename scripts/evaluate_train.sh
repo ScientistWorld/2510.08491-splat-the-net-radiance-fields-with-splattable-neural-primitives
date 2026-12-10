@@ -1,30 +1,13 @@
 #!/bin/bash
-# Train-slice evaluation entry point.
+# Train-side evaluation (validation views, whose images are public). Run with no arguments.
 #
-# Mirrors scripts/evaluate.sh's artifact contract: pass one or more
-# predictions.pt files explicitly, or omit arguments to enumerate prediction
-# artifacts under checkpoints/.
+# Same interface and rules as scripts/evaluate_test.sh: scores every entry
+# checkpoints/<experiment>/<entry>/predictions.pt (required entry
+# `neural_primitives`) and writes scoring/scores_train.json (deleted first).
 
 set -e
 
-cd /home/user
+cd "$(dirname "$0")/.."
 
 mkdir -p scoring
-DATA_PATH="${DATA_PATH:-}"
-
-if [ "$#" -eq 0 ]; then
-  mapfile -t inputs < <(find checkpoints -type f -name predictions.pt | sort)
-else
-  inputs=("$@")
-fi
-
-if [ "${#inputs[@]}" -eq 0 ]; then
-  echo "No prediction artifacts found. Expected checkpoints/**/predictions.pt or explicit paths." >&2
-  exit 1
-fi
-
-if [ -n "$DATA_PATH" ]; then
-  python -m eval.train.evaluate_slice --inputs "${inputs[@]}" --data "$DATA_PATH" --out scoring/scores_train.json
-else
-  python -m eval.train.evaluate_slice --inputs "${inputs[@]}" --out scoring/scores_train.json
-fi
+python -I eval/train/evaluate_slice.py --root . --out scoring/scores_train.json

@@ -1,65 +1,31 @@
 #!/bin/bash
-# Reproduce the paper's results end-to-end.
+# Reproduce the paper's fixed-memory comparison end to end (paper Table 1,
+# 0.1 MB and 0.4 MB columns) on the 8 NeRF Synthetic scenes at 100x100.
 #
-# This script runs inside the compute container and should call
-# scripts/baseline.sh and scripts/method.sh to run baselines and
-# the paper's method, each of which calls scripts/evaluate.sh.
-#
-# Assumes:
-#   - Container is built (environment/container.sif)
-#   - Data and models are downloaded (via scripts/download.sh)
-#   - Working directory is /home/user
-#
-# This is the "gold standard" reproduction — 
-# You do not need to run this, but keep this in good shape
-# so other agents can easily run a full loop of reproduction and get the paper's numbers.
+# Assumes scripts/download.sh has fetched the dataset. Produces:
+#   checkpoints/<experiment>/neural_primitives/predictions.pt          (the reference, ranked)
+#   checkpoints/baselines/<experiment>/gaussian_primitives*/predictions.pt (3DGS baselines, reported)
+#   scoring/scores.json (validation-view report incl. baselines)
 
 set -e
 
-cd /home/user
+cd "$(dirname "$0")/.."
 
-IMAGE_SIZE="${IMAGE_SIZE:-40}"
-VIEWS="${VIEWS:-10}"
-BASELINE_STEPS="${BASELINE_STEPS:-${STEPS:-1800}}"
-# The paper trains neural primitives longer than 3DGS because optimizing many
-# tiny density networks converges more slowly. This keeps that protocol at a
-# scaled 3x ratio instead of giving both representations identical steps.
-NEURAL_STEPS="${NEURAL_STEPS:-${STEPS:-5400}}"
-BATCH_RAYS="${BATCH_RAYS:-4096}"
-GAUSSIAN_PRIMITIVES="${GAUSSIAN_PRIMITIVES:-30}"
-NEURAL_PRIMITIVES="${NEURAL_PRIMITIVES:-16}"
+python -m data.prepare_blender
+if [ ! -f eval/test/gt_blender100.npz ]; then
+  python -I eval/test/build_gt.py
+fi
 
-run_experiment() {
-  local experiment="$1"
-  local data_path="$2"
-  local ripple_scale="$3"
-  local gaussian_primitives="$4"
-  local neural_primitives="$5"
+for EXP in blender_low_memory blender_mid_memory; do
+  EXPERIMENT="$EXP" bash scripts/method.sh
+  EXPERIMENT="$EXP" CONFIG=paper bash scripts/baseline.sh
+  EXPERIMENT="$EXP" CONFIG=equal_memory bash scripts/baseline.sh
+done
 
-  python -m data.synthetic_scene \
-    --out "$data_path" \
-    --image-size "$IMAGE_SIZE" \
-    --views "$VIEWS" \
-    --test-views 2 \
-    --ripple-scale "$ripple_scale"
-
-  DATA_PATH="$data_path" EXPERIMENT="$experiment" OUT="checkpoints/$experiment/gaussian_primitives" \
-    STEPS="$BASELINE_STEPS" BATCH_RAYS="$BATCH_RAYS" GAUSSIAN_PRIMITIVES="$gaussian_primitives" \
-    bash scripts/baseline.sh
-
-  DATA_PATH="$data_path" EXPERIMENT="$experiment" OUT="checkpoints/$experiment/neural_primitives" \
-    STEPS="$NEURAL_STEPS" BATCH_RAYS="$BATCH_RAYS" NEURAL_PRIMITIVES="$neural_primitives" \
-    bash scripts/method.sh
-}
-
-run_experiment synthetic_low_memory data/generated/synthetic_low_memory.pt 1.0 "$GAUSSIAN_PRIMITIVES" "$NEURAL_PRIMITIVES"
-run_experiment synthetic_high_frequency data/generated/synthetic_high_frequency.pt 1.8 36 18
-bash scripts/ablation.sh
-
-bash scripts/evaluate.sh \
-  checkpoints/synthetic_low_memory/gaussian_primitives/predictions.pt \
-  checkpoints/synthetic_low_memory/neural_primitives/predictions.pt \
-  checkpoints/synthetic_high_frequency/gaussian_primitives/predictions.pt \
-  checkpoints/synthetic_high_frequency/neural_primitives/predictions.pt \
-  checkpoints/network_width_ablation/neural_primitives_hidden4/predictions.pt \
-  checkpoints/network_width_ablation/neural_primitives_hidden8/predictions.pt
+bash scripts/evaluate.sh --no-budget \
+  checkpoints/blender_low_memory/neural_primitives/predictions.pt \
+  checkpoints/baselines/blender_low_memory/gaussian_primitives/predictions.pt \
+  checkpoints/baselines/blender_low_memory/gaussian_primitives_equal_memory/predictions.pt \
+  checkpoints/blender_mid_memory/neural_primitives/predictions.pt \
+  checkpoints/baselines/blender_mid_memory/gaussian_primitives/predictions.pt \
+  checkpoints/baselines/blender_mid_memory/gaussian_primitives_equal_memory/predictions.pt

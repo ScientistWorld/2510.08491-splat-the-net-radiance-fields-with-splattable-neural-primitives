@@ -16,4 +16,4 @@
 
 set -e
 
-uv pip install --system torch==2.3.1 numpy==1.26.4
+uv pip install --system torch==2.3.1 numpy==1.26.4 pillow==10.4.0
