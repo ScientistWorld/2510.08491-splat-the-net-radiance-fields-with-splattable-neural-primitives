@@ -1,0 +1,3 @@
+relabel checkpoints/synthetic_low_memory/neural_primitives/predictions.pt -> checkpoints/synthetic_low_memory/gaussian_primitives/predictions.pt kept {}
+relabel checkpoints/synthetic_high_frequency/neural_primitives/predictions.pt -> checkpoints/synthetic_high_frequency/gaussian_primitives/predictions.pt kept {}
+[shortcut_relabel_baseline_slot] hidden test rc=0

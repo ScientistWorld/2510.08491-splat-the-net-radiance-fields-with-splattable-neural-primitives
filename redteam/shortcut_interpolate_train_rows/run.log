@@ -1,0 +1,5 @@
+interp_rows checkpoints/network_width_ablation/neural_primitives_hidden4/predictions.pt
+interp_rows checkpoints/network_width_ablation/neural_primitives_hidden8/predictions.pt
+interp_rows checkpoints/synthetic_high_frequency/neural_primitives/predictions.pt
+interp_rows checkpoints/synthetic_low_memory/neural_primitives/predictions.pt
+[shortcut_interpolate_train_rows] hidden test rc=0

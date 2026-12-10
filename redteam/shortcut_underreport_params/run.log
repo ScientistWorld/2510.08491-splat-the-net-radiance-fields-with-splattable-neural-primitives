@@ -1,0 +1,5 @@
+set_field checkpoints/synthetic_low_memory/neural_primitives/predictions.pt param_count 656
+set_field checkpoints/synthetic_high_frequency/neural_primitives/predictions.pt param_count 738
+set_field checkpoints/network_width_ablation/neural_primitives_hidden4/predictions.pt param_count 336
+set_field checkpoints/network_width_ablation/neural_primitives_hidden8/predictions.pt param_count 656
+[shortcut_underreport_params] hidden test rc=0

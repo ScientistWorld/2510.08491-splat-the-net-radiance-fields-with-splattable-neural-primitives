@@ -1,0 +1,30 @@
+{
+  "_metadata": {
+    "slice": "test",
+    "sources": [
+      {
+        "experiment": "synthetic_high_frequency",
+        "method": "neural_primitives",
+        "path": "checkpoints/synthetic_high_frequency/neural_primitives/predictions.pt",
+        "slice": "test"
+      }
+    ],
+    "split_seed": 251008491,
+    "train_scores": "/nonexistent"
+  },
+  "experiments": {
+    "synthetic_high_frequency": {
+      "results": {
+        "neural_primitives": {
+          "closed_form_integral": 1.0,
+          "mse": 0.001385622308589518,
+          "param_count": 1782.0,
+          "primitive_count": 18.0,
+          "psnr": 28.583550453186035,
+          "row_gradient_mse": 0.0005123917362652719,
+          "ssim": 0.9603328704833984
+        }
+      }
+    }
+  }
+}

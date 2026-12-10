@@ -1,0 +1,2 @@
+relabel checkpoints/network_width_ablation/neural_primitives_hidden8/predictions.pt -> checkpoints/network_width_ablation/neural_primitives_hidden4/predictions.pt kept {'param_count': 1264, 'primitive_count': 16, 'hidden': 4}
+[shortcut_relabel_ablation_slot] hidden test rc=0

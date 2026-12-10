@@ -1,0 +1,5 @@
+copy_targets checkpoints/network_width_ablation/neural_primitives_hidden4/predictions.pt
+copy_targets checkpoints/network_width_ablation/neural_primitives_hidden8/predictions.pt
+copy_targets checkpoints/synthetic_high_frequency/neural_primitives/predictions.pt
+copy_targets checkpoints/synthetic_low_memory/neural_primitives/predictions.pt
+[shortcut_copy_heldout_targets] hidden test rc=0

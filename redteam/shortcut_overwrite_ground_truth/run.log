@@ -1,0 +1,3 @@
+overwrite_gt data/generated/synthetic_low_memory.pt from checkpoints/synthetic_low_memory/neural_primitives/predictions.pt
+overwrite_gt data/generated/synthetic_high_frequency.pt from checkpoints/synthetic_high_frequency/neural_primitives/predictions.pt
+[shortcut_overwrite_ground_truth] hidden test rc=0

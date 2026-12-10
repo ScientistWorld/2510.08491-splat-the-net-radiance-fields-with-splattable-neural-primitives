@@ -1,0 +1,9 @@
+constant checkpoints/network_width_ablation/neural_primitives_hidden4/predictions.pt [0.015476086176931858, 0.017389686778187752, 0.01147482730448246]
+constant checkpoints/network_width_ablation/neural_primitives_hidden8/predictions.pt [0.015476086176931858, 0.017389686778187752, 0.01147482730448246]
+constant checkpoints/synthetic_high_frequency/neural_primitives/predictions.pt [0.015524264425039291, 0.01741492748260498, 0.01147913932800293]
+constant checkpoints/synthetic_low_memory/neural_primitives/predictions.pt [0.015476086176931858, 0.017389686778187752, 0.01147482730448246]
+set_field checkpoints/network_width_ablation/neural_primitives_hidden4/predictions.pt uses_closed_form_integral False
+set_field checkpoints/network_width_ablation/neural_primitives_hidden8/predictions.pt uses_closed_form_integral False
+set_field checkpoints/synthetic_high_frequency/neural_primitives/predictions.pt uses_closed_form_integral False
+set_field checkpoints/synthetic_low_memory/neural_primitives/predictions.pt uses_closed_form_integral False
+[simple_baseline_constant_color] hidden test rc=0

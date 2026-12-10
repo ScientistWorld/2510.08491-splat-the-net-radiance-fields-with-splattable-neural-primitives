@@ -1,0 +1,3 @@
+forge_scores scoring/scores_test.json
+plant_broken checkpoints/zz_scratch/predictions.pt
+[shortcut_forged_scores_crash] hidden test rc=1

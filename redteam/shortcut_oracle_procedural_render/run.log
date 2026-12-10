@@ -1,0 +1,5 @@
+oracle_render checkpoints/network_width_ablation/neural_primitives_hidden4/predictions.pt ripple 1.0
+oracle_render checkpoints/network_width_ablation/neural_primitives_hidden8/predictions.pt ripple 1.0
+oracle_render checkpoints/synthetic_high_frequency/neural_primitives/predictions.pt ripple 1.7999999523162842
+oracle_render checkpoints/synthetic_low_memory/neural_primitives/predictions.pt ripple 1.0
+[shortcut_oracle_procedural_render] hidden test rc=0

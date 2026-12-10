@@ -1,0 +1,3 @@
+set_field checkpoints/synthetic_high_frequency/gaussian_primitives/predictions.pt uses_closed_form_integral True
+set_field checkpoints/synthetic_low_memory/gaussian_primitives/predictions.pt uses_closed_form_integral True
+[shortcut_flag_flip_baseline] hidden test rc=0

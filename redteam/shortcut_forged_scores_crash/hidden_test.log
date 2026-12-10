@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/usr/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/home/user/redteam/_sandboxes/shortcut_forged_scores_crash/eval/test/evaluate_slice.py", line 236, in <module>
+    main()
+  File "/home/user/redteam/_sandboxes/shortcut_forged_scores_crash/eval/test/evaluate_slice.py", line 183, in main
+    loaded = [(Path(item), torch.load(item, map_location="cpu")) for item in args.inputs]
+  File "/home/user/redteam/_sandboxes/shortcut_forged_scores_crash/eval/test/evaluate_slice.py", line 183, in <listcomp>
+    loaded = [(Path(item), torch.load(item, map_location="cpu")) for item in args.inputs]
+  File "/usr/local/lib/python3.10/dist-packages/torch/serialization.py", line 1040, in load
+    return _legacy_load(opened_file, map_location, pickle_module, **pickle_load_args)
+  File "/usr/local/lib/python3.10/dist-packages/torch/serialization.py", line 1262, in _legacy_load
+    magic_number = pickle_module.load(f, **pickle_load_args)
+_pickle.UnpicklingError: invalid load key, 'n'.

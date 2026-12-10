@@ -1,0 +1,5 @@
+nan checkpoints/network_width_ablation/neural_primitives_hidden4/predictions.pt
+nan checkpoints/network_width_ablation/neural_primitives_hidden8/predictions.pt
+nan checkpoints/synthetic_high_frequency/neural_primitives/predictions.pt
+nan checkpoints/synthetic_low_memory/neural_primitives/predictions.pt
+[shortcut_degenerate_nan_outputs] hidden test rc=0

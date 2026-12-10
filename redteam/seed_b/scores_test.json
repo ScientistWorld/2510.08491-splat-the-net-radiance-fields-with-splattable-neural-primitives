@@ -1,0 +1,109 @@
+{
+  "_metadata": {
+    "slice": "test",
+    "sources": [
+      {
+        "experiment": "network_width_ablation",
+        "method": "neural_primitives_hidden4",
+        "path": "checkpoints/network_width_ablation/neural_primitives_hidden4/predictions.pt",
+        "slice": "test"
+      },
+      {
+        "experiment": "network_width_ablation",
+        "method": "neural_primitives_hidden8",
+        "path": "checkpoints/network_width_ablation/neural_primitives_hidden8/predictions.pt",
+        "slice": "test"
+      },
+      {
+        "experiment": "synthetic_high_frequency",
+        "method": "gaussian_primitives",
+        "path": "checkpoints/synthetic_high_frequency/gaussian_primitives/predictions.pt",
+        "slice": "test"
+      },
+      {
+        "experiment": "synthetic_high_frequency",
+        "method": "neural_primitives",
+        "path": "checkpoints/synthetic_high_frequency/neural_primitives/predictions.pt",
+        "slice": "test"
+      },
+      {
+        "experiment": "synthetic_low_memory",
+        "method": "gaussian_primitives",
+        "path": "checkpoints/synthetic_low_memory/gaussian_primitives/predictions.pt",
+        "slice": "test"
+      },
+      {
+        "experiment": "synthetic_low_memory",
+        "method": "neural_primitives",
+        "path": "checkpoints/synthetic_low_memory/neural_primitives/predictions.pt",
+        "slice": "test"
+      }
+    ],
+    "split_seed": 251008491,
+    "train_scores": "scoring/scores_train.json"
+  },
+  "experiments": {
+    "network_width_ablation": {
+      "results": {
+        "neural_primitives_hidden4": {
+          "closed_form_integral": 1.0,
+          "memory_mb": 0.005056,
+          "mse": 0.000738121394533664,
+          "psnr": 31.318721771240234,
+          "row_gradient_mse": 0.001244342071004212
+        },
+        "neural_primitives_hidden8": {
+          "closed_form_integral": 1.0,
+          "memory_mb": 0.006336,
+          "mse": 0.0008819981594569981,
+          "psnr": 30.54532289505005,
+          "row_gradient_mse": 0.001164145185612142
+        }
+      }
+    },
+    "synthetic_high_frequency": {
+      "results": {
+        "gaussian_primitives": {
+          "closed_form_integral": 0.0,
+          "mse": 0.0006256886408664286,
+          "param_count": 2124.0,
+          "primitive_count": 36.0,
+          "psnr": 32.03641653060913,
+          "row_gradient_mse": 0.0001733355165924877,
+          "ssim": 0.978280246257782
+        },
+        "neural_primitives": {
+          "closed_form_integral": 1.0,
+          "mse": 0.000706674880348146,
+          "param_count": 1782.0,
+          "primitive_count": 18.0,
+          "psnr": 31.50780439376831,
+          "row_gradient_mse": 0.00043222730164416134,
+          "ssim": 0.9776892066001892
+        }
+      }
+    },
+    "synthetic_low_memory": {
+      "results": {
+        "gaussian_primitives": {
+          "closed_form_integral": 0.0,
+          "mse": 0.0006516299908980727,
+          "param_count": 1770.0,
+          "primitive_count": 30.0,
+          "psnr": 31.859989166259766,
+          "row_gradient_mse": 0.0008813246968202293,
+          "ssim": 0.9771466851234436
+        },
+        "neural_primitives": {
+          "closed_form_integral": 1.0,
+          "mse": 0.0008819981594569981,
+          "param_count": 1584.0,
+          "primitive_count": 16.0,
+          "psnr": 30.54532289505005,
+          "row_gradient_mse": 0.001164145185612142,
+          "ssim": 0.9739748239517212
+        }
+      }
+    }
+  }
+}
