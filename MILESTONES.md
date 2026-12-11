@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim_plus**
+**Current: secondary_claims**
 
 ## Progress Log
 
@@ -43,3 +43,11 @@
 ### [2026-05-27 18:05] - core_claim_plus
 - Corrected-protocol GPU job `fe9e5585-a68` completed, regenerated canonical/train/test scores, and `python validate.py --compare` passed.
 - The low-memory setting now directly supports the core claim; the high-frequency setting supports compact comparable quality with higher SSIM but slightly lower PSNR, so the final verified milestone remains `core_claim_plus`.
+
+### [2026-12-11 18:30] - secondary_claims
+- Hardening iteration: moved the gym from the procedural volume to the paper's benchmark, the 8 NeRF Synthetic scenes at 100x100, using the paper's two smallest memory budgets (Table 1, 0.1 MB and 0.4 MB columns; 200 / 1000 neural primitives).
+- Restored the paper's settings: SIREN init, b2 = 0.1, mesh-like surface init via visual hull, the 3DGS-style learning-rate schedule and loss, the scale regulariser, SH degree 3 and 15k steps (0.15x of 100k).
+- Core claim (hidden test): neural primitives beat 3DGS at equal memory by +2.48 dB (8/8 scenes) at 79.2 KB and by +0.90 dB (6/8) at 396 KB per scene. On validation they also beat the paper's larger 3DGS counts.
+- Secondary claim (paper Table 3 trend, validation): PSNR rises with network width, N_sigma 4 / 8 / 16 = 27.88 / 28.53 / 29.07 dB.
+- Hidden test hardened. Results are in HARDENING.md: better variant R +0.80, seed sd 0.04, failures score worst, and no simple baseline outranks the reference.
+

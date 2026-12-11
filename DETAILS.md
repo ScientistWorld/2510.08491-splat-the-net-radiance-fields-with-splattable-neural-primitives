@@ -55,8 +55,8 @@ Data available to the method (`data/downloads/blender100/<scene>.pt`, built by
 
 - `train_c2w`, `train_rgb`, `train_alpha`: the 100 training views, used for
   fitting;
-- `val_c2w`, `val_rgb`: 50 validation views (every second view of the
-  original `val` split), used for model selection and reporting;
+- `val_c2w`, `val_rgb`: 10 validation views (every tenth view of the
+  original `val` split), for model selection and reporting only;
 - `test_c2w`: camera poses of the 50 hidden test views (every fourth view of
   the original `test` split); their images are not in the method's data.
 
@@ -129,7 +129,7 @@ checkpoints/<experiment>/<entry>/predictions.pt      # torch.save of a plain dic
   "entry": "<entry>",
   "scenes": {
     "<scene>": {
-      "val_rgb":  uint8 [50, 100, 100, 3]  (or float in [0, 1]),
+      "val_rgb":  uint8 [10, 100, 100, 3]  (or float in [0, 1]),
       "test_rgb": uint8 [50, 100, 100, 3]  (or float in [0, 1]),
       "state":    {name: tensor, ...}      # the complete scene representation
     }, ...                                 # all 8 scenes
@@ -144,8 +144,9 @@ Python containers.
 
 Scoring (`eval/`, which never imports method code):
 
-- **psnr**: per-image PSNR against the ground truth, averaged over the 50
-  views, then over the 8 scenes (higher is better; coefficient 1.0).
+- **psnr**: per-image PSNR against the ground truth, averaged over the views
+  (50 hidden test views, 10 validation views), then over the 8 scenes
+  (higher is better; coefficient 1.0).
 - **ssim**: per-image SSIM (11x11 Gaussian window, sigma 1.5), averaged the
   same way (higher is better; coefficient 0.5).
 - **memory constraint**: the bytes of every scene's `state` must not exceed

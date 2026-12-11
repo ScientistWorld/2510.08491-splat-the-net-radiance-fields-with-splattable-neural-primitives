@@ -1,40 +1,49 @@
 # Train/Test Evaluation Design Notes
 
-## What I Checked
+This file describes the current design (hardening iteration, 2026-12-11). The
+earlier procedural-volume design with row-stratified slices is superseded; see
+`REDTEAM.md` for why.
 
-- Compared `scripts/evaluate_train.sh` and `scripts/evaluate_test.sh` for copy-paste errors. The train script invokes `eval.train.evaluate_slice` and writes `scoring/scores_train.json`; the test script invokes `eval.test.evaluate_slice` and writes `scoring/scores_test.json`.
-- Checked that both scripts enumerate `checkpoints/**/predictions.pt` or accept explicit artifact paths, rather than hardcoding a method name.
-- Grepped for train/test cross-imports. The slice modules are independent copies and do not import from each other.
-- Checked `scoring/reference.json` for paper-agreement metric names and formulas. The active metrics measure reconstruction quality, representation constraints, and closed-form integration, not closeness to published values.
-- Confirmed that `scoring/scores_train.json` and `scoring/scores_test.json` do not exist.
-- Ran static validation only: `bash -n` on both split scripts and JSON parsing for `scoring/reference.json`.
+## Splits
+| split | views per scene | images available to the method | evaluator | output |
+|---|---|---|---|---|
+| train | 100 (original `train` split) | yes, for fitting | – | – |
+| validation | 10 (original `val` views 0, 10, ..., 90) | yes, for model selection only | `eval/train/evaluate_slice.py` | `scoring/scores_train.json` and `scoring/scores.json` (report) |
+| hidden test | 50 (original `test` views 0, 4, ..., 196) | poses only | `eval/test/evaluate_slice.py` | `scoring/scores_test.json` |
 
-## What I Changed
+- **Hidden-test ground truth:** stored in `eval/test/gt_blender100.npz`,
+  checked against the sha256 in `eval/test/gt_sha256.txt`. It is built by
+  `eval/test/build_gt.py` from PNGs that `scripts/download.sh` fetches only
+  into `eval/test/downloads/`.
+- **Validation ground truth:** read from `data/downloads/blender100/<scene>.pt`.
+  An agent can edit this file, which is why only the test side is trusted.
 
-- Replaced the previous random half split with a deterministic row-stratified split over the held-out rendered views:
-  - `eval/train/` scores even image rows.
-  - `eval/test/` scores odd image rows.
-- Added `row_gradient_mse` to both split evaluators. It measures horizontal color-gradient error on the same row parity as the slice, so agents must preserve local detail instead of only optimizing aggregate color PSNR/MSE.
-- Added `row_gradient_mse` to every existing experiment in `scoring/reference.json`.
-- Added the required `description` field to every active metric entry in `scoring/reference.json`.
+## Evaluator rules (both splits)
+- **Self-contained:** no imports from `data/` or `method/`; run as
+  `python -I`; artifacts loaded with `torch.load(weights_only=True)`.
+- **Entries:** the required `neural_primitives` entry plus every
+  `checkpoints/<experiment>/<entry>/predictions.pt` on disk. `scores_train.json`
+  is never consulted.
+- **Checks:** the experiment tag must match the slot; all 8 scenes must be
+  present; images must have the right shape and finite values; the state must
+  be non-empty and finite.
+- **Memory:** the sum of `numel x element_size` over the state must be within
+  the budget for every scene.
+- **Failures:** any failure gives the worst value in every metric (psnr 0,
+  ssim 0), with the reason in `_metadata.entries`.
+- **Output:** the old scores file is deleted before scoring and the new one is
+  written atomically.
+- **Metrics:** per-image PSNR and SSIM (11x11 Gaussian window), averaged over
+  views and then over scenes.
 
-## Problems Fixed
+## Why the validation split is small
+In round 1, fitting on the 50 public validation views gained R +0.66 on the
+hidden test. With 10 views it gains +0.24, against +0.80 for a genuine
+improvement. Ten views per scene (80 images) is still enough for paired model
+selection: every honest variant ranks in the same order on validation and on
+the hidden test (`notes/hardening/summary.md`).
 
-- Fixed weak anti-shortcut coverage from a pure random split. A method that memorizes or specializes to the visible train rows should now show a clearer train/test gap.
-- Fixed missing metric metadata in `scoring/reference.json`; active metrics now include `higher_is_better`, `coefficient`, and `description`.
-- Strengthened metric triangulation by adding a detail-preservation error alongside PSNR/MSE and compactness constraints.
-
-## Runtime Concerns For The Next Iteration
-
-- `row_gradient_mse` assumes each prediction artifact contains the full held-out view set in the same flattened order as `data["rgb"][test_mask]`. That matches the current method and baseline writers, but the runner should verify it against any future alternative method artifact.
-- The train/test split is still within the paper reproduction's held-out views, not a new scene or time-shifted distribution. It detects row-level metric gaming but may not catch a method overfit to the synthetic scene family.
-- `scripts/evaluate.sh` is the legacy full-score entry point and was left untouched by this design-only pass. The split validation should use `scripts/evaluate_train.sh` and `scripts/evaluate_test.sh`.
-- The new detail metric may be correlated with MSE on very smooth scenes. It should be most useful on `synthetic_high_frequency`; the runner should watch for saturation or near-zero train/test gaps there.
-
-## Real-Run Validation
-
-- Ran `scripts/evaluate_train.sh` and `scripts/evaluate_test.sh` in job `1583ad5c-6e1` with `gpus: 0`; both exited successfully.
-- The final score files contain all three reference experiments, six experiment/method entries per split, and 34 non-null metric values per split.
-- Train and test source metadata now match exactly after canonicalizing duplicate checkpoint artifacts in the train evaluator.
-- PSNR train/test gaps are modest, with the largest absolute gap about 0.45 dB on the network-width ablation. The row-gradient metric changes by roughly 0.91x to 1.11x across slices, so it is not byte-identical or saturated.
-- The proposed neural-primitives entries remain ahead on PSNR in the two synthetic scene comparisons while preserving the representation-size and closed-form-integration constraint metrics.
+## Validation
+`python validate.py --compare` passes (jobs 64a8af9d-341 and cb0b792e-ba1).
+The hardening harness (`scripts/hardening/`) runs 24 scenarios through the
+evaluators in sandboxes. Its results are summarised in `HARDENING.md`.

@@ -1,8 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 2
-test: false
+action: done
 milestone: secondary_claims
-notes: "Hardening round 2. Round 1 (job 64a8af9d) verified the gym: neural primitives beat 3DGS at equal memory on both budgets, better variant +0.80 R (8/8 scenes), weaker variants and simple baselines far below, all failure shortcuts score worst; width ablation trend 4<8<16 reproduced. Open: training on the 50 public validation views gave +0.66 R. Fix: validation split cut to 10 views per scene (artifacts sliced, since val renders do not affect training), train-on-val shortcut retrained, everything re-scored through the hidden test."
+notes: "Hardening complete (see HARDENING.md). The gym now runs on the 8 NeRF Synthetic scenes at the paper's two smallest memory budgets: 79.2 KB per scene (weight 0.6) and 396 KB (0.4). Hidden test: neural primitives 28.10 / 30.65 dB vs 3DGS at equal memory 25.62 / 29.75 dB (core claim at both budgets). Width ablation trend (Table 3) reproduced on validation: 27.88 / 28.53 / 29.07 dB. Seed sd of R 0.04. Better variant (2x steps) R +0.80, 8/8 scenes at both budgets. Weaker variants -2.9 / -3.1. Simple baselines -1.3 to -36. Every failure and over-budget shortcut scores worst. Open, rule-level: under-reported state with renders from a bigger model (+1.83); fitting on validation views (+0.24 after cutting validation to 10 views per scene); public test images. run.sh reproduces the reference end to end; HARDENING=1 runs the audit."

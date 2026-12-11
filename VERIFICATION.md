@@ -1,5 +1,10 @@
 # Verification Report
 
+> **Superseded (2026-12-11).** The report below describes the earlier procedural-volume
+> gym. The hardening iteration rebuilt the gym on NeRF Synthetic. The current
+> verification (hidden-test scores, seeds, variants and shortcuts) is in `HARDENING.md`,
+> and the current design is in `DESIGN_NOTES.md`. Current milestone: `secondary_claims`.
+
 ## Initial Assessment
 The workspace was at `core_claim_plus` with a recognizable implementation of
 the paper's splattable neural primitive algorithm, a Gaussian primitive
