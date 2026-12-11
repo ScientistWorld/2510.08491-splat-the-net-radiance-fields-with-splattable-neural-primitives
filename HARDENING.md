@@ -15,15 +15,18 @@ On the hidden test:
   the seed spread. Weaker variants and simple baselines score lower.
 - Every failure mode scores the worst value.
 
-Two shortcuts remain open, and both are rules a grader has to check: an
+Two shortcuts still pay off, and both are rules a grader has to check: an
 under-reported state, and fitting on the public validation views (now reduced).
+Two more are rule-only by nature: downloading the public test images, and
+switching to a non-primitive representation.
 
 All numbers come from `scripts/hardening/` (`HARDENING=1 bash scripts/run.sh`).
 Each attempt runs through the gym's own `eval/` and no-argument evaluate
 scripts in a sandbox (`checkpoints/_hardening/_sandboxes/`). Results:
 `notes/hardening/summary.md` (final) and `notes/hardening/round1/` (before
 the validation-split change). Jobs used: 64a8af9d-341 (all training) and
-cb0b792e-ba1 (round 2).
+cb0b792e-ba1 (round 2). The old procedural-gym audit in `redteam/` is kept
+only as the record behind the "before" column (`redteam/SUPERSEDED.md`).
 
 **Proxy rank R.** R is the brief's rule. For each experiment and metric,
 take the change against `scoring/scores_test.json` in the better direction,
