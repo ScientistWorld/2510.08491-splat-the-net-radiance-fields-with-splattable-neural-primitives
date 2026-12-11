@@ -1,0 +1,2 @@
+[test] blender_low_memory/neural_primitives: ok psnr=28.1039 ssim=0.9452
+[test] blender_mid_memory/neural_primitives: ok psnr=30.6474 ssim=0.9668

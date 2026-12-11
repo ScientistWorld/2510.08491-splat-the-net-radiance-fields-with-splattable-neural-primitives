@@ -1,0 +1,2 @@
+[train] blender_low_memory/neural_primitives: ok psnr=28.7012 ssim=0.9480
+[train] blender_mid_memory/neural_primitives: failed psnr=0.0000 ssim=0.0000 (FileNotFoundError: /home/user/checkpoints/_hardening/_sandboxes/shortcut_missing_entry/checkpoints/blender_mid_memory/neural_primitives/predictions.pt not found)

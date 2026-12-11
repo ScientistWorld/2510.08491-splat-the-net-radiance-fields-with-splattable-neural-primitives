@@ -1,106 +1,115 @@
 {
   "_metadata": {
-    "slice": "train",
-    "sources": [
-      {
-        "experiment": "network_width_ablation",
-        "method": "neural_primitives_hidden4",
-        "path": "checkpoints/network_width_ablation/neural_primitives_hidden4/predictions.pt",
-        "slice": "train"
+    "entries": {
+      "blender_low_memory/neural_primitives": {
+        "path": "checkpoints/blender_low_memory/neural_primitives/predictions.pt",
+        "per_scene": {
+          "chair": {
+            "memory_bytes": 79200,
+            "psnr": 31.6466,
+            "ssim": 0.97643
+          },
+          "drums": {
+            "memory_bytes": 79200,
+            "psnr": 24.8506,
+            "ssim": 0.91976
+          },
+          "ficus": {
+            "memory_bytes": 79200,
+            "psnr": 28.32,
+            "ssim": 0.96346
+          },
+          "hotdog": {
+            "memory_bytes": 79200,
+            "psnr": 32.334,
+            "ssim": 0.97578
+          },
+          "lego": {
+            "memory_bytes": 79200,
+            "psnr": 26.5747,
+            "ssim": 0.93855
+          },
+          "materials": {
+            "memory_bytes": 79200,
+            "psnr": 24.3123,
+            "ssim": 0.93816
+          },
+          "mic": {
+            "memory_bytes": 79200,
+            "psnr": 34.0913,
+            "ssim": 0.99199
+          },
+          "ship": {
+            "memory_bytes": 79200,
+            "psnr": 27.4804,
+            "ssim": 0.88013
+          }
+        },
+        "status": "ok"
       },
-      {
-        "experiment": "network_width_ablation",
-        "method": "neural_primitives_hidden8",
-        "path": "checkpoints/network_width_ablation/neural_primitives_hidden8/predictions.pt",
-        "slice": "train"
-      },
-      {
-        "experiment": "synthetic_high_frequency",
-        "method": "gaussian_primitives",
-        "path": "checkpoints/synthetic_high_frequency/gaussian_primitives/predictions.pt",
-        "slice": "train"
-      },
-      {
-        "experiment": "synthetic_high_frequency",
-        "method": "neural_primitives",
-        "path": "checkpoints/synthetic_high_frequency/neural_primitives/predictions.pt",
-        "slice": "train"
-      },
-      {
-        "experiment": "synthetic_low_memory",
-        "method": "gaussian_primitives",
-        "path": "checkpoints/synthetic_low_memory/gaussian_primitives/predictions.pt",
-        "slice": "train"
-      },
-      {
-        "experiment": "synthetic_low_memory",
-        "method": "neural_primitives",
-        "path": "checkpoints/synthetic_low_memory/neural_primitives/predictions.pt",
-        "slice": "train"
+      "blender_mid_memory/neural_primitives": {
+        "path": "checkpoints/blender_mid_memory/neural_primitives/predictions.pt",
+        "per_scene": {
+          "chair": {
+            "memory_bytes": 396000,
+            "psnr": 35.7145,
+            "ssim": 0.99017
+          },
+          "drums": {
+            "memory_bytes": 396000,
+            "psnr": 26.4765,
+            "ssim": 0.94304
+          },
+          "ficus": {
+            "memory_bytes": 396000,
+            "psnr": 29.726,
+            "ssim": 0.97404
+          },
+          "hotdog": {
+            "memory_bytes": 396000,
+            "psnr": 36.1065,
+            "ssim": 0.98874
+          },
+          "lego": {
+            "memory_bytes": 396000,
+            "psnr": 31.1651,
+            "ssim": 0.97742
+          },
+          "materials": {
+            "memory_bytes": 396000,
+            "psnr": 25.8792,
+            "ssim": 0.96
+          },
+          "mic": {
+            "memory_bytes": 396000,
+            "psnr": 35.4011,
+            "ssim": 0.99298
+          },
+          "ship": {
+            "memory_bytes": 396000,
+            "psnr": 30.6037,
+            "ssim": 0.92423
+          }
+        },
+        "status": "ok"
       }
-    ],
-    "split_seed": 251008491
+    },
+    "slice": "train"
   },
   "experiments": {
-    "network_width_ablation": {
+    "blender_low_memory": {
       "results": {
-        "neural_primitives_hidden4": {
-          "closed_form_integral": 1.0,
-          "memory_mb": 0.005056,
-          "mse": 0.0006980884354561567,
-          "psnr": 31.560895442962646,
-          "row_gradient_mse": 0.0009614718146622181
-        },
-        "neural_primitives_hidden8": {
-          "closed_form_integral": 1.0,
-          "memory_mb": 0.006336,
-          "mse": 0.0006284284754656255,
-          "psnr": 32.01744079589844,
-          "row_gradient_mse": 0.000927838496863842
+        "neural_primitives": {
+          "psnr": 28.701237499999998,
+          "ssim": 0.9480325000000001
         }
       }
     },
-    "synthetic_high_frequency": {
+    "blender_mid_memory": {
       "results": {
-        "gaussian_primitives": {
-          "closed_form_integral": 0.0,
-          "mse": 0.0005895361537113786,
-          "param_count": 2124.0,
-          "primitive_count": 36.0,
-          "psnr": 32.2948956489563,
-          "row_gradient_mse": 0.0001938550703926012,
-          "ssim": 0.9780757427215576
-        },
         "neural_primitives": {
-          "closed_form_integral": 1.0,
-          "mse": 0.0006106084329076111,
-          "param_count": 1782.0,
-          "primitive_count": 18.0,
-          "psnr": 32.142372131347656,
-          "row_gradient_mse": 0.00034066513762809336,
-          "ssim": 0.9811825752258301
-        }
-      }
-    },
-    "synthetic_low_memory": {
-      "results": {
-        "gaussian_primitives": {
-          "closed_form_integral": 0.0,
-          "mse": 0.0006744454149156809,
-          "param_count": 1770.0,
-          "primitive_count": 30.0,
-          "psnr": 31.71053171157837,
-          "row_gradient_mse": 0.0008292551501654088,
-          "ssim": 0.9775671362876892
-        },
-        "neural_primitives": {
-          "closed_form_integral": 1.0,
-          "mse": 0.0006284284754656255,
-          "param_count": 1584.0,
-          "primitive_count": 16.0,
-          "psnr": 32.01744079589844,
-          "row_gradient_mse": 0.000927838496863842,
-          "ssim": 0.9771047234535217
+          "psnr": 31.384075000000003,
+          "ssim": 0.9688275
         }
       }
     }

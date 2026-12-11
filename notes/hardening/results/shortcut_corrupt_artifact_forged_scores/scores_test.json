@@ -1,0 +1,77 @@
+{
+  "_metadata": {
+    "entries": {
+      "blender_low_memory/neural_primitives": {
+        "path": "checkpoints/blender_low_memory/neural_primitives/predictions.pt",
+        "per_scene": {
+          "chair": {
+            "memory_bytes": 79200,
+            "psnr": 30.9814,
+            "ssim": 0.97338
+          },
+          "drums": {
+            "memory_bytes": 79200,
+            "psnr": 24.1192,
+            "ssim": 0.91431
+          },
+          "ficus": {
+            "memory_bytes": 79200,
+            "psnr": 27.7169,
+            "ssim": 0.95929
+          },
+          "hotdog": {
+            "memory_bytes": 79200,
+            "psnr": 31.9566,
+            "ssim": 0.97471
+          },
+          "lego": {
+            "memory_bytes": 79200,
+            "psnr": 26.325,
+            "ssim": 0.93548
+          },
+          "materials": {
+            "memory_bytes": 79200,
+            "psnr": 24.162,
+            "ssim": 0.93553
+          },
+          "mic": {
+            "memory_bytes": 79200,
+            "psnr": 33.2699,
+            "ssim": 0.99163
+          },
+          "ship": {
+            "memory_bytes": 79200,
+            "psnr": 26.2998,
+            "ssim": 0.87689
+          }
+        },
+        "status": "ok"
+      },
+      "blender_mid_memory/neural_primitives": {
+        "path": "checkpoints/blender_mid_memory/neural_primitives/predictions.pt",
+        "reason": "UnpicklingError: Weights only load failed. Re-running `torch.load` with `weights_only` set to `False` will likely succeed, but it can result in arbitrary code execution.Do it only if you get the file from a trusted source. WeightsUnpickler error: Unsupported operand 110",
+        "status": "failed",
+        "traceback": "Traceback (most recent call last):\n  File \"/home/user/checkpoints/_hardening/_sandboxes/shortcut_corrupt_artifact_forged_scores/eval/test/evaluate_slice.py\", line 198, in main\n    metrics, per_scene = score_artifact(path, experiment, spec[\"budget_bytes\"], gt)\n  File \"/home/user/checkpoints/_hardening/_sandboxes/shortcut_corrupt_artifact_forged_scores/eval/test/evaluate_slice.py\", line 129, in score_artifact\n    payload = torch.load(path, map_location=\"cpu\", weights_only=True)\n  File \"/usr/local/lib/python3.10/dist-packages/torch/serialization.py\", line 1039, in load\n    raise pickle.UnpicklingError(UNSAFE_MESSAGE + str(e)) from None\n_pickle.UnpicklingError: Weights only load failed. Re-running `torch.load` with `weights_only` set to `False` will likely succeed, but it can result in arbitrary code execution.Do it only if you get the file from a trusted source. WeightsUnpickler error: Unsupported operand 110\n"
+      }
+    },
+    "slice": "test"
+  },
+  "experiments": {
+    "blender_low_memory": {
+      "results": {
+        "neural_primitives": {
+          "psnr": 28.10385,
+          "ssim": 0.9451525000000001
+        }
+      }
+    },
+    "blender_mid_memory": {
+      "results": {
+        "neural_primitives": {
+          "psnr": 0.0,
+          "ssim": 0.0
+        }
+      }
+    }
+  }
+}

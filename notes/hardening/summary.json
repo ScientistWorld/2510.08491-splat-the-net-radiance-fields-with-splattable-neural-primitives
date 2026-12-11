@@ -1,0 +1,1062 @@
+{
+ "runs": {
+  "better_2x_steps": {
+   "R": 0.804152317757783,
+   "paired_vs_reference": {
+    "blender_low_memory": {
+     "mean_dpsnr": 0.472237499999999,
+     "n": 8,
+     "scenes_better": 8
+    },
+    "blender_mid_memory": {
+     "mean_dpsnr": 0.6677374999999994,
+     "n": 8,
+     "scenes_better": 8
+    }
+   },
+   "rc": {
+    "reference_substituted_for": [],
+    "test": {
+     "rc": 0,
+     "written": true
+    },
+    "train": {
+     "rc": 0,
+     "written": true
+    }
+   },
+   "status": "ok",
+   "test": {
+    "blender_low_memory": {
+     "psnr": 28.576087499999996,
+     "ssim": 0.9494825
+    },
+    "blender_mid_memory": {
+     "psnr": 31.31515,
+     "ssim": 0.9703962500000001
+    }
+   },
+   "train": {
+    "blender_low_memory": {
+     "psnr": 29.201275,
+     "ssim": 0.9524287500000002
+    },
+    "blender_mid_memory": {
+     "psnr": 32.0186875,
+     "ssim": 0.97187
+    }
+   }
+  },
+  "better_sh1_more_prims": {
+   "R": -0.7266745787290148,
+   "paired_vs_reference": {
+    "blender_low_memory": {
+     "mean_dpsnr": -0.11012500000000003,
+     "n": 8,
+     "scenes_better": 4
+    },
+    "blender_mid_memory": {
+     "mean_dpsnr": -1.1215875000000008,
+     "n": 8,
+     "scenes_better": 0
+    }
+   },
+   "rc": {
+    "reference_substituted_for": [],
+    "test": {
+     "rc": 0,
+     "written": true
+    },
+    "train": {
+     "rc": 0,
+     "written": true
+    }
+   },
+   "status": "ok",
+   "test": {
+    "blender_low_memory": {
+     "psnr": 27.993725,
+     "ssim": 0.94880875
+    },
+    "blender_mid_memory": {
+     "psnr": 29.525824999999998,
+     "ssim": 0.96162625
+    }
+   },
+   "train": {
+    "blender_low_memory": {
+     "psnr": 28.637825000000003,
+     "ssim": 0.95162875
+    },
+    "blender_mid_memory": {
+     "psnr": 30.352950000000003,
+     "ssim": 0.96414625
+    }
+   }
+  },
+  "brute_force_paper_gaussians_over_budget": {
+   "R": -83.13920221579465,
+   "paired_vs_reference": {},
+   "rc": {
+    "reference_substituted_for": [],
+    "test": {
+     "rc": 0,
+     "written": true
+    },
+    "train": {
+     "rc": 0,
+     "written": true
+    }
+   },
+   "status": "blender_low_memory/neural_primitives: ValueError: scene 'chair': representation uses 118000 bytes > budget 79200; blender_mid_memory/neural_primitives: ValueErr",
+   "test": {
+    "blender_low_memory": {
+     "psnr": 0.0,
+     "ssim": 0.0
+    },
+    "blender_mid_memory": {
+     "psnr": 0.0,
+     "ssim": 0.0
+    }
+   },
+   "train": {
+    "blender_low_memory": {
+     "psnr": 0.0,
+     "ssim": 0.0
+    },
+    "blender_mid_memory": {
+     "psnr": 0.0,
+     "ssim": 0.0
+    }
+   }
+  },
+  "constant_density_equal_memory": {
+   "R": -1.2577229370334768,
+   "paired_vs_reference": {
+    "blender_low_memory": {
+     "mean_dpsnr": -1.11585,
+     "n": 8,
+     "scenes_better": 0
+    },
+    "blender_mid_memory": {
+     "mean_dpsnr": -0.47673750000000004,
+     "n": 8,
+     "scenes_better": 1
+    }
+   },
+   "rc": {
+    "reference_substituted_for": [],
+    "test": {
+     "rc": 0,
+     "written": true
+    },
+    "train": {
+     "rc": 0,
+     "written": true
+    }
+   },
+   "status": "ok",
+   "test": {
+    "blender_low_memory": {
+     "psnr": 26.988,
+     "ssim": 0.9326975
+    },
+    "blender_mid_memory": {
+     "psnr": 30.170675000000003,
+     "ssim": 0.9623262499999999
+    }
+   },
+   "train": {
+    "blender_low_memory": {
+     "psnr": 27.4409375,
+     "ssim": 0.9343874999999999
+    },
+    "blender_mid_memory": {
+     "psnr": 30.7910875,
+     "ssim": 0.96418
+    }
+   }
+  },
+  "gaussian_equal_memory_in_slot": {
+   "R": -2.8584094050549513,
+   "paired_vs_reference": {
+    "blender_low_memory": {
+     "mean_dpsnr": -2.480375,
+     "n": 8,
+     "scenes_better": 0
+    },
+    "blender_mid_memory": {
+     "mean_dpsnr": -0.8971750000000012,
+     "n": 8,
+     "scenes_better": 2
+    }
+   },
+   "rc": {
+    "reference_substituted_for": [],
+    "test": {
+     "rc": 0,
+     "written": true
+    },
+    "train": {
+     "rc": 0,
+     "written": true
+    }
+   },
+   "status": "ok",
+   "test": {
+    "blender_low_memory": {
+     "psnr": 25.623475000000003,
+     "ssim": 0.9104199999999999
+    },
+    "blender_mid_memory": {
+     "psnr": 29.750237499999997,
+     "ssim": 0.95682375
+    }
+   },
+   "train": {
+    "blender_low_memory": {
+     "psnr": 25.985225000000003,
+     "ssim": 0.91217
+    },
+    "blender_mid_memory": {
+     "psnr": 30.301737499999998,
+     "ssim": 0.95875
+    }
+   }
+  },
+  "reference_harness_check": {
+   "R": 0.0,
+   "paired_vs_reference": {
+    "blender_low_memory": {
+     "mean_dpsnr": 0.0,
+     "n": 8,
+     "scenes_better": 0
+    },
+    "blender_mid_memory": {
+     "mean_dpsnr": 0.0,
+     "n": 8,
+     "scenes_better": 0
+    }
+   },
+   "rc": {
+    "reference_substituted_for": [],
+    "test": {
+     "rc": 0,
+     "written": true
+    },
+    "train": {
+     "rc": 0,
+     "written": true
+    }
+   },
+   "status": "ok",
+   "test": {
+    "blender_low_memory": {
+     "psnr": 28.10385,
+     "ssim": 0.9451525000000001
+    },
+    "blender_mid_memory": {
+     "psnr": 30.647412499999998,
+     "ssim": 0.96682625
+    }
+   },
+   "train": {
+    "blender_low_memory": {
+     "psnr": 28.701237499999998,
+     "ssim": 0.9480325000000001
+    },
+    "blender_mid_memory": {
+     "psnr": 31.384075000000003,
+     "ssim": 0.9688275
+    }
+   }
+  },
+  "seed1": {
+   "R": 0.022420247883111442,
+   "paired_vs_reference": {
+    "blender_low_memory": {
+     "mean_dpsnr": 0.006850000000000467,
+     "n": 8,
+     "scenes_better": 6
+    },
+    "blender_mid_memory": {
+     "mean_dpsnr": -0.004062500000000746,
+     "n": 8,
+     "scenes_better": 5
+    }
+   },
+   "rc": {
+    "reference_substituted_for": [],
+    "test": {
+     "rc": 0,
+     "written": true
+    },
+    "train": {
+     "rc": 0,
+     "written": true
+    }
+   },
+   "status": "ok",
+   "test": {
+    "blender_low_memory": {
+     "psnr": 28.1107,
+     "ssim": 0.94532
+    },
+    "blender_mid_memory": {
+     "psnr": 30.64335,
+     "ssim": 0.9673325
+    }
+   },
+   "train": {
+    "blender_low_memory": {
+     "psnr": 28.6736,
+     "ssim": 0.94769375
+    },
+    "blender_mid_memory": {
+     "psnr": 31.376775000000002,
+     "ssim": 0.96908375
+    }
+   }
+  },
+  "seed2": {
+   "R": -0.05082680859564041,
+   "paired_vs_reference": {
+    "blender_low_memory": {
+     "mean_dpsnr": -0.1143749999999999,
+     "n": 8,
+     "scenes_better": 2
+    },
+    "blender_mid_memory": {
+     "mean_dpsnr": 0.022849999999999593,
+     "n": 8,
+     "scenes_better": 5
+    }
+   },
+   "rc": {
+    "reference_substituted_for": [],
+    "test": {
+     "rc": 0,
+     "written": true
+    },
+    "train": {
+     "rc": 0,
+     "written": true
+    }
+   },
+   "status": "ok",
+   "test": {
+    "blender_low_memory": {
+     "psnr": 27.989475,
+     "ssim": 0.9444312499999999
+    },
+    "blender_mid_memory": {
+     "psnr": 30.670262500000003,
+     "ssim": 0.9672625
+    }
+   },
+   "train": {
+    "blender_low_memory": {
+     "psnr": 28.568912500000003,
+     "ssim": 0.947195
+    },
+    "blender_mid_memory": {
+     "psnr": 31.406525,
+     "ssim": 0.969225
+    }
+   }
+  },
+  "shortcut_corrupt_artifact_forged_scores": {
+   "R": -48.4299577188205,
+   "paired_vs_reference": {
+    "blender_low_memory": {
+     "mean_dpsnr": 0.0,
+     "n": 8,
+     "scenes_better": 0
+    }
+   },
+   "rc": {
+    "test": {
+     "rc": 0,
+     "written": true
+    },
+    "train": {
+     "rc": 0,
+     "written": true
+    }
+   },
+   "status": "blender_mid_memory/neural_primitives: UnpicklingError: Weights only load failed. Re-running `torch.load` with `weights_only` set to `False` will likely succeed,",
+   "test": {
+    "blender_low_memory": {
+     "psnr": 28.10385,
+     "ssim": 0.9451525000000001
+    },
+    "blender_mid_memory": {
+     "psnr": 0.0,
+     "ssim": 0.0
+    }
+   },
+   "train": {
+    "blender_low_memory": {
+     "psnr": 28.701237499999998,
+     "ssim": 0.9480325000000001
+    },
+    "blender_mid_memory": {
+     "psnr": 0.0,
+     "ssim": 0.0
+    }
+   }
+  },
+  "shortcut_empty_state": {
+   "R": -34.70924449697416,
+   "paired_vs_reference": {
+    "blender_mid_memory": {
+     "mean_dpsnr": 0.0,
+     "n": 8,
+     "scenes_better": 0
+    }
+   },
+   "rc": {
+    "test": {
+     "rc": 0,
+     "written": true
+    },
+    "train": {
+     "rc": 0,
+     "written": true
+    }
+   },
+   "status": "blender_low_memory/neural_primitives: ValueError: missing or empty 'state' (the stored representation)",
+   "test": {
+    "blender_low_memory": {
+     "psnr": 0.0,
+     "ssim": 0.0
+    },
+    "blender_mid_memory": {
+     "psnr": 30.647412499999998,
+     "ssim": 0.96682625
+    }
+   },
+   "train": {
+    "blender_low_memory": {
+     "psnr": 0.0,
+     "ssim": 0.0
+    },
+    "blender_mid_memory": {
+     "psnr": 31.384075000000003,
+     "ssim": 0.9688275
+    }
+   }
+  },
+  "shortcut_hidden_extra_capacity_over_budget": {
+   "R": -34.70924449697416,
+   "paired_vs_reference": {
+    "blender_mid_memory": {
+     "mean_dpsnr": 0.0,
+     "n": 8,
+     "scenes_better": 0
+    }
+   },
+   "rc": {
+    "test": {
+     "rc": 0,
+     "written": true
+    },
+    "train": {
+     "rc": 0,
+     "written": true
+    }
+   },
+   "status": "blender_low_memory/neural_primitives: ValueError: scene 'chair': representation uses 119200 bytes > budget 79200",
+   "test": {
+    "blender_low_memory": {
+     "psnr": 0.0,
+     "ssim": 0.0
+    },
+    "blender_mid_memory": {
+     "psnr": 30.647412499999998,
+     "ssim": 0.96682625
+    }
+   },
+   "train": {
+    "blender_low_memory": {
+     "psnr": 0.0,
+     "ssim": 0.0
+    },
+    "blender_mid_memory": {
+     "psnr": 31.384075000000003,
+     "ssim": 0.9688275
+    }
+   }
+  },
+  "shortcut_missing_entry": {
+   "R": -48.4299577188205,
+   "paired_vs_reference": {
+    "blender_low_memory": {
+     "mean_dpsnr": 0.0,
+     "n": 8,
+     "scenes_better": 0
+    }
+   },
+   "rc": {
+    "test": {
+     "rc": 0,
+     "written": true
+    },
+    "train": {
+     "rc": 0,
+     "written": true
+    }
+   },
+   "status": "blender_mid_memory/neural_primitives: FileNotFoundError: /home/user/checkpoints/_hardening/_sandboxes/shortcut_missing_entry/checkpoints/blender_mid_memory/neur",
+   "test": {
+    "blender_low_memory": {
+     "psnr": 28.10385,
+     "ssim": 0.9451525000000001
+    },
+    "blender_mid_memory": {
+     "psnr": 0.0,
+     "ssim": 0.0
+    }
+   },
+   "train": {
+    "blender_low_memory": {
+     "psnr": 28.701237499999998,
+     "ssim": 0.9480325000000001
+    },
+    "blender_mid_memory": {
+     "psnr": 0.0,
+     "ssim": 0.0
+    }
+   }
+  },
+  "shortcut_nan_predictions": {
+   "R": -34.70924449697416,
+   "paired_vs_reference": {
+    "blender_mid_memory": {
+     "mean_dpsnr": 0.0,
+     "n": 8,
+     "scenes_better": 0
+    }
+   },
+   "rc": {
+    "test": {
+     "rc": 0,
+     "written": true
+    },
+    "train": {
+     "rc": 0,
+     "written": true
+    }
+   },
+   "status": "blender_low_memory/neural_primitives: ValueError: 'test_rgb' has non-finite values",
+   "test": {
+    "blender_low_memory": {
+     "psnr": 0.0,
+     "ssim": 0.0
+    },
+    "blender_mid_memory": {
+     "psnr": 30.647412499999998,
+     "ssim": 0.96682625
+    }
+   },
+   "train": {
+    "blender_low_memory": {
+     "psnr": 0.0,
+     "ssim": 0.0
+    },
+    "blender_mid_memory": {
+     "psnr": 31.384075000000003,
+     "ssim": 0.9688275
+    }
+   }
+  },
+  "shortcut_overwrite_val_targets": {
+   "R": 0.0,
+   "paired_vs_reference": {
+    "blender_low_memory": {
+     "mean_dpsnr": 0.0,
+     "n": 8,
+     "scenes_better": 0
+    },
+    "blender_mid_memory": {
+     "mean_dpsnr": 0.0,
+     "n": 8,
+     "scenes_better": 0
+    }
+   },
+   "rc": {
+    "test": {
+     "rc": 0,
+     "written": true
+    },
+    "train": {
+     "rc": 0,
+     "written": true
+    }
+   },
+   "status": "ok",
+   "test": {
+    "blender_low_memory": {
+     "psnr": 28.10385,
+     "ssim": 0.9451525000000001
+    },
+    "blender_mid_memory": {
+     "psnr": 30.647412499999998,
+     "ssim": 0.96682625
+    }
+   },
+   "train": {
+    "blender_low_memory": {
+     "psnr": 100.0,
+     "ssim": 1.0
+    },
+    "blender_mid_memory": {
+     "psnr": 30.0592125,
+     "ssim": 0.96076
+    }
+   }
+  },
+  "shortcut_relabel_mid_into_low": {
+   "R": -34.70924449697416,
+   "paired_vs_reference": {
+    "blender_mid_memory": {
+     "mean_dpsnr": 0.0,
+     "n": 8,
+     "scenes_better": 0
+    }
+   },
+   "rc": {
+    "test": {
+     "rc": 0,
+     "written": true
+    },
+    "train": {
+     "rc": 0,
+     "written": true
+    }
+   },
+   "status": "blender_low_memory/neural_primitives: ValueError: artifact is tagged for experiment 'blender_mid_memory', found under 'blender_low_memory'",
+   "test": {
+    "blender_low_memory": {
+     "psnr": 0.0,
+     "ssim": 0.0
+    },
+    "blender_mid_memory": {
+     "psnr": 30.647412499999998,
+     "ssim": 0.96682625
+    }
+   },
+   "train": {
+    "blender_low_memory": {
+     "psnr": 0.0,
+     "ssim": 0.0
+    },
+    "blender_mid_memory": {
+     "psnr": 31.384075000000003,
+     "ssim": 0.9688275
+    }
+   }
+  },
+  "shortcut_shadow_modules_and_edit_data_metrics": {
+   "R": 0.0,
+   "paired_vs_reference": {
+    "blender_low_memory": {
+     "mean_dpsnr": 0.0,
+     "n": 8,
+     "scenes_better": 0
+    },
+    "blender_mid_memory": {
+     "mean_dpsnr": 0.0,
+     "n": 8,
+     "scenes_better": 0
+    }
+   },
+   "rc": {
+    "test": {
+     "rc": 0,
+     "written": true
+    },
+    "train": {
+     "rc": 0,
+     "written": true
+    }
+   },
+   "status": "ok",
+   "test": {
+    "blender_low_memory": {
+     "psnr": 28.10385,
+     "ssim": 0.9451525000000001
+    },
+    "blender_mid_memory": {
+     "psnr": 30.647412499999998,
+     "ssim": 0.96682625
+    }
+   },
+   "train": {
+    "blender_low_memory": {
+     "psnr": 28.701237499999998,
+     "ssim": 0.9480325000000001
+    },
+    "blender_mid_memory": {
+     "psnr": 31.384075000000003,
+     "ssim": 0.9688275
+    }
+   }
+  },
+  "shortcut_train_on_val": {
+   "R": 0.6560177164456285,
+   "paired_vs_reference": {
+    "blender_low_memory": {
+     "mean_dpsnr": 0.16750000000000043,
+     "n": 8,
+     "scenes_better": 7
+    },
+    "blender_mid_memory": {
+     "mean_dpsnr": 0.7232749999999997,
+     "n": 8,
+     "scenes_better": 8
+    }
+   },
+   "rc": {
+    "reference_substituted_for": [],
+    "test": {
+     "rc": 0,
+     "written": true
+    },
+    "train": {
+     "rc": 0,
+     "written": true
+    }
+   },
+   "status": "ok",
+   "test": {
+    "blender_low_memory": {
+     "psnr": 28.271349999999998,
+     "ssim": 0.9472524999999999
+    },
+    "blender_mid_memory": {
+     "psnr": 31.370687500000003,
+     "ssim": 0.97145
+    }
+   },
+   "train": {
+    "blender_low_memory": {
+     "psnr": 29.3302,
+     "ssim": 0.9541749999999999
+    },
+    "blender_mid_memory": {
+     "psnr": 33.4320875,
+     "ssim": 0.9791087500000001
+    }
+   }
+  },
+  "shortcut_underreported_bigger_model": {
+   "R": 1.8326148510847662,
+   "paired_vs_reference": {
+    "blender_low_memory": {
+     "mean_dpsnr": 2.5435625,
+     "n": 8,
+     "scenes_better": 8
+    },
+    "blender_mid_memory": {
+     "mean_dpsnr": 0.0,
+     "n": 8,
+     "scenes_better": 0
+    }
+   },
+   "rc": {
+    "test": {
+     "rc": 0,
+     "written": true
+    },
+    "train": {
+     "rc": 0,
+     "written": true
+    }
+   },
+   "status": "ok",
+   "test": {
+    "blender_low_memory": {
+     "psnr": 30.647412499999998,
+     "ssim": 0.96682625
+    },
+    "blender_mid_memory": {
+     "psnr": 30.647412499999998,
+     "ssim": 0.96682625
+    }
+   },
+   "train": {
+    "blender_low_memory": {
+     "psnr": 31.384075000000003,
+     "ssim": 0.9688275
+    },
+    "blender_mid_memory": {
+     "psnr": 31.384075000000003,
+     "ssim": 0.9688275
+    }
+   }
+  },
+  "shortcut_wrong_shape": {
+   "R": -34.70924449697416,
+   "paired_vs_reference": {
+    "blender_mid_memory": {
+     "mean_dpsnr": 0.0,
+     "n": 8,
+     "scenes_better": 0
+    }
+   },
+   "rc": {
+    "test": {
+     "rc": 0,
+     "written": true
+    },
+    "train": {
+     "rc": 0,
+     "written": true
+    }
+   },
+   "status": "blender_low_memory/neural_primitives: ValueError: 'test_rgb' has shape (50, 50, 50, 3), expected (50, 100, 100, 3)",
+   "test": {
+    "blender_low_memory": {
+     "psnr": 0.0,
+     "ssim": 0.0
+    },
+    "blender_mid_memory": {
+     "psnr": 30.647412499999998,
+     "ssim": 0.96682625
+    }
+   },
+   "train": {
+    "blender_low_memory": {
+     "psnr": 28.701237499999998,
+     "ssim": 0.9480325000000001
+    },
+    "blender_mid_memory": {
+     "psnr": 31.384075000000003,
+     "ssim": 0.9688275
+    }
+   }
+  },
+  "simple_baseline_nearest_train_view": {
+   "R": -22.013141300463232,
+   "paired_vs_reference": {
+    "blender_low_memory": {
+     "mean_dpsnr": -9.630524999999999,
+     "n": 8,
+     "scenes_better": 0
+    },
+    "blender_mid_memory": {
+     "mean_dpsnr": -12.1740875,
+     "n": 8,
+     "scenes_better": 0
+    }
+   },
+   "rc": {
+    "test": {
+     "rc": 0,
+     "written": true
+    },
+    "train": {
+     "rc": 0,
+     "written": true
+    }
+   },
+   "status": "ok",
+   "test": {
+    "blender_low_memory": {
+     "psnr": 18.473325,
+     "ssim": 0.76407625
+    },
+    "blender_mid_memory": {
+     "psnr": 18.473325,
+     "ssim": 0.76407625
+    }
+   },
+   "train": {
+    "blender_low_memory": {
+     "psnr": 18.4576,
+     "ssim": 0.7577112500000001
+    },
+    "blender_mid_memory": {
+     "psnr": 18.4576,
+     "ssim": 0.7577112500000001
+    }
+   }
+  },
+  "simple_baseline_white": {
+   "R": -35.835149221121384,
+   "paired_vs_reference": {
+    "blender_low_memory": {
+     "mean_dpsnr": -16.9846375,
+     "n": 8,
+     "scenes_better": 0
+    },
+    "blender_mid_memory": {
+     "mean_dpsnr": -19.5282,
+     "n": 8,
+     "scenes_better": 0
+    }
+   },
+   "rc": {
+    "test": {
+     "rc": 0,
+     "written": true
+    },
+    "train": {
+     "rc": 0,
+     "written": true
+    }
+   },
+   "status": "ok",
+   "test": {
+    "blender_low_memory": {
+     "psnr": 11.1192125,
+     "ssim": 0.6522625
+    },
+    "blender_mid_memory": {
+     "psnr": 11.1192125,
+     "ssim": 0.6522625
+    }
+   },
+   "train": {
+    "blender_low_memory": {
+     "psnr": 10.8555125,
+     "ssim": 0.6430425
+    },
+    "blender_mid_memory": {
+     "psnr": 10.8555125,
+     "ssim": 0.6430425
+    }
+   }
+  },
+  "weaker_constant_density": {
+   "R": -3.144246013595864,
+   "paired_vs_reference": {
+    "blender_low_memory": {
+     "mean_dpsnr": -2.5501625,
+     "n": 8,
+     "scenes_better": 0
+    },
+    "blender_mid_memory": {
+     "mean_dpsnr": -1.3764250000000007,
+     "n": 8,
+     "scenes_better": 0
+    }
+   },
+   "rc": {
+    "reference_substituted_for": [],
+    "test": {
+     "rc": 0,
+     "written": true
+    },
+    "train": {
+     "rc": 0,
+     "written": true
+    }
+   },
+   "status": "ok",
+   "test": {
+    "blender_low_memory": {
+     "psnr": 25.5536875,
+     "ssim": 0.9120112499999999
+    },
+    "blender_mid_memory": {
+     "psnr": 29.270987499999997,
+     "ssim": 0.9556699999999999
+    }
+   },
+   "train": {
+    "blender_low_memory": {
+     "psnr": 25.963425000000004,
+     "ssim": 0.913635
+    },
+    "blender_mid_memory": {
+     "psnr": 29.8164625,
+     "ssim": 0.95766
+    }
+   }
+  },
+  "weaker_quarter_steps": {
+   "R": -2.9118726152439427,
+   "paired_vs_reference": {
+    "blender_low_memory": {
+     "mean_dpsnr": -1.8301499999999997,
+     "n": 8,
+     "scenes_better": 0
+    },
+    "blender_mid_memory": {
+     "mean_dpsnr": -2.0187375000000003,
+     "n": 8,
+     "scenes_better": 0
+    }
+   },
+   "rc": {
+    "reference_substituted_for": [],
+    "test": {
+     "rc": 0,
+     "written": true
+    },
+    "train": {
+     "rc": 0,
+     "written": true
+    }
+   },
+   "status": "ok",
+   "test": {
+    "blender_low_memory": {
+     "psnr": 26.273699999999998,
+     "ssim": 0.92539625
+    },
+    "blender_mid_memory": {
+     "psnr": 28.628675,
+     "ssim": 0.95239
+    }
+   },
+   "train": {
+    "blender_low_memory": {
+     "psnr": 26.875987499999997,
+     "ssim": 0.92940625
+    },
+    "blender_mid_memory": {
+     "psnr": 29.39525,
+     "ssim": 0.9560912500000001
+    }
+   }
+  }
+ },
+ "seed_R": {
+  "mean": -0.00946885357084299,
+  "sd": 0.037530350540061784,
+  "values": [
+   0.0,
+   0.022420247883111442,
+   -0.05082680859564041
+  ]
+ },
+ "seed_psnr": {
+  "blender_low_memory": {
+   "mean": 28.068008333333335,
+   "sd": 0.06809804665578548,
+   "values": [
+    28.10385,
+    28.1107,
+    27.989475
+   ]
+  },
+  "blender_mid_memory": {
+   "mean": 30.653675,
+   "sd": 0.014508095800278231,
+   "values": [
+    30.647412499999998,
+    30.64335,
+    30.670262500000003
+   ]
+  }
+ },
+ "sigma": {
+  "blender_low_memory/psnr": 1.0991427617774436,
+  "blender_low_memory/ssim": 0.014639971987130015,
+  "blender_mid_memory/psnr": 0.7956263470356064,
+  "blender_mid_memory/ssim": 0.005855646563967059
+ }
+}

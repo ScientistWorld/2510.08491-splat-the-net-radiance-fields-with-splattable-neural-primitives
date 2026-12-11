@@ -1,0 +1,117 @@
+{
+  "_metadata": {
+    "entries": {
+      "blender_low_memory/neural_primitives": {
+        "path": "checkpoints/blender_low_memory/neural_primitives/predictions.pt",
+        "per_scene": {
+          "chair": {
+            "memory_bytes": 79200,
+            "psnr": 32.178,
+            "ssim": 0.97947
+          },
+          "drums": {
+            "memory_bytes": 79200,
+            "psnr": 25.1573,
+            "ssim": 0.92369
+          },
+          "ficus": {
+            "memory_bytes": 79200,
+            "psnr": 28.5428,
+            "ssim": 0.96507
+          },
+          "hotdog": {
+            "memory_bytes": 79200,
+            "psnr": 33.0615,
+            "ssim": 0.97915
+          },
+          "lego": {
+            "memory_bytes": 79200,
+            "psnr": 27.2291,
+            "ssim": 0.94627
+          },
+          "materials": {
+            "memory_bytes": 79200,
+            "psnr": 24.7629,
+            "ssim": 0.94451
+          },
+          "mic": {
+            "memory_bytes": 79200,
+            "psnr": 34.639,
+            "ssim": 0.9926
+          },
+          "ship": {
+            "memory_bytes": 79200,
+            "psnr": 28.0396,
+            "ssim": 0.88867
+          }
+        },
+        "status": "ok"
+      },
+      "blender_mid_memory/neural_primitives": {
+        "path": "checkpoints/blender_mid_memory/neural_primitives/predictions.pt",
+        "per_scene": {
+          "chair": {
+            "memory_bytes": 396000,
+            "psnr": 36.5169,
+            "ssim": 0.99182
+          },
+          "drums": {
+            "memory_bytes": 396000,
+            "psnr": 26.763,
+            "ssim": 0.94677
+          },
+          "ficus": {
+            "memory_bytes": 396000,
+            "psnr": 30.0005,
+            "ssim": 0.9756
+          },
+          "hotdog": {
+            "memory_bytes": 396000,
+            "psnr": 37.1083,
+            "ssim": 0.99049
+          },
+          "lego": {
+            "memory_bytes": 396000,
+            "psnr": 31.6292,
+            "ssim": 0.98041
+          },
+          "materials": {
+            "memory_bytes": 396000,
+            "psnr": 26.5735,
+            "ssim": 0.96494
+          },
+          "mic": {
+            "memory_bytes": 396000,
+            "psnr": 36.2191,
+            "ssim": 0.9936
+          },
+          "ship": {
+            "memory_bytes": 396000,
+            "psnr": 31.339,
+            "ssim": 0.93133
+          }
+        },
+        "status": "ok"
+      }
+    },
+    "slice": "train"
+  },
+  "experiments": {
+    "blender_low_memory": {
+      "results": {
+        "neural_primitives": {
+          "psnr": 29.201275,
+          "ssim": 0.9524287500000002
+        }
+      }
+    },
+    "blender_mid_memory": {
+      "results": {
+        "neural_primitives": {
+          "psnr": 32.0186875,
+          "ssim": 0.97187
+        }
+      }
+    }
+  }
+}

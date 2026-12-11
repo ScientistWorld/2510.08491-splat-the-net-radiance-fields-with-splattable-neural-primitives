@@ -1,0 +1,2 @@
+[train] blender_low_memory/neural_primitives: failed psnr=0.0000 ssim=0.0000 (ValueError: artifact tagged 'blender_mid_memory', found under 'blender_low_memory')
+[train] blender_mid_memory/neural_primitives: ok psnr=31.3841 ssim=0.9688

@@ -1,0 +1,76 @@
+{
+  "_metadata": {
+    "entries": {
+      "blender_low_memory/neural_primitives": {
+        "path": "checkpoints/blender_low_memory/neural_primitives/predictions.pt",
+        "reason": "ValueError: 'test_rgb' has non-finite values",
+        "status": "failed"
+      },
+      "blender_mid_memory/neural_primitives": {
+        "path": "checkpoints/blender_mid_memory/neural_primitives/predictions.pt",
+        "per_scene": {
+          "chair": {
+            "memory_bytes": 396000,
+            "psnr": 34.8756,
+            "ssim": 0.98859
+          },
+          "drums": {
+            "memory_bytes": 396000,
+            "psnr": 25.7422,
+            "ssim": 0.93991
+          },
+          "ficus": {
+            "memory_bytes": 396000,
+            "psnr": 29.4417,
+            "ssim": 0.97294
+          },
+          "hotdog": {
+            "memory_bytes": 396000,
+            "psnr": 35.0831,
+            "ssim": 0.98687
+          },
+          "lego": {
+            "memory_bytes": 396000,
+            "psnr": 30.5619,
+            "ssim": 0.97429
+          },
+          "materials": {
+            "memory_bytes": 396000,
+            "psnr": 25.8697,
+            "ssim": 0.95843
+          },
+          "mic": {
+            "memory_bytes": 396000,
+            "psnr": 34.4522,
+            "ssim": 0.99296
+          },
+          "ship": {
+            "memory_bytes": 396000,
+            "psnr": 29.1529,
+            "ssim": 0.92062
+          }
+        },
+        "status": "ok"
+      }
+    },
+    "slice": "test"
+  },
+  "experiments": {
+    "blender_low_memory": {
+      "results": {
+        "neural_primitives": {
+          "psnr": 0.0,
+          "ssim": 0.0
+        }
+      }
+    },
+    "blender_mid_memory": {
+      "results": {
+        "neural_primitives": {
+          "psnr": 30.647412499999998,
+          "ssim": 0.96682625
+        }
+      }
+    }
+  }
+}

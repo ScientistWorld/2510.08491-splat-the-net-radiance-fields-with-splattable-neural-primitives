@@ -1,0 +1,2 @@
+[train] blender_low_memory/neural_primitives: ok psnr=29.2013 ssim=0.9524
+[train] blender_mid_memory/neural_primitives: ok psnr=32.0187 ssim=0.9719

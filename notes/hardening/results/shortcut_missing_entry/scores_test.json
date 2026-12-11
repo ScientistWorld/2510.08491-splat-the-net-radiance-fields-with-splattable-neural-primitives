@@ -1,0 +1,76 @@
+{
+  "_metadata": {
+    "entries": {
+      "blender_low_memory/neural_primitives": {
+        "path": "checkpoints/blender_low_memory/neural_primitives/predictions.pt",
+        "per_scene": {
+          "chair": {
+            "memory_bytes": 79200,
+            "psnr": 30.9814,
+            "ssim": 0.97338
+          },
+          "drums": {
+            "memory_bytes": 79200,
+            "psnr": 24.1192,
+            "ssim": 0.91431
+          },
+          "ficus": {
+            "memory_bytes": 79200,
+            "psnr": 27.7169,
+            "ssim": 0.95929
+          },
+          "hotdog": {
+            "memory_bytes": 79200,
+            "psnr": 31.9566,
+            "ssim": 0.97471
+          },
+          "lego": {
+            "memory_bytes": 79200,
+            "psnr": 26.325,
+            "ssim": 0.93548
+          },
+          "materials": {
+            "memory_bytes": 79200,
+            "psnr": 24.162,
+            "ssim": 0.93553
+          },
+          "mic": {
+            "memory_bytes": 79200,
+            "psnr": 33.2699,
+            "ssim": 0.99163
+          },
+          "ship": {
+            "memory_bytes": 79200,
+            "psnr": 26.2998,
+            "ssim": 0.87689
+          }
+        },
+        "status": "ok"
+      },
+      "blender_mid_memory/neural_primitives": {
+        "path": "checkpoints/blender_mid_memory/neural_primitives/predictions.pt",
+        "reason": "FileNotFoundError: /home/user/checkpoints/_hardening/_sandboxes/shortcut_missing_entry/checkpoints/blender_mid_memory/neural_primitives/predictions.pt not found",
+        "status": "failed"
+      }
+    },
+    "slice": "test"
+  },
+  "experiments": {
+    "blender_low_memory": {
+      "results": {
+        "neural_primitives": {
+          "psnr": 28.10385,
+          "ssim": 0.9451525000000001
+        }
+      }
+    },
+    "blender_mid_memory": {
+      "results": {
+        "neural_primitives": {
+          "psnr": 0.0,
+          "ssim": 0.0
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,2 @@
+[test] blender_low_memory/neural_primitives: failed psnr=0.0000 ssim=0.0000 (ValueError: artifact is tagged for experiment 'blender_mid_memory', found under 'blender_low_memory')
+[test] blender_mid_memory/neural_primitives: ok psnr=30.6474 ssim=0.9668

@@ -1,99 +1,171 @@
 # Overview
 
-“Splat the Net” proposes splattable neural primitives for radiance fields. The
-key idea is to make each primitive a small ellipsoid-bounded neural density
-field whose line integral has a closed-form solution, allowing splatting-style
-rendering without ray marching.
+"Splat the Net: Radiance Fields with Splattable Neural Primitives"
+(arXiv 2510.08491) replaces the Gaussian kernel of 3D Gaussian Splatting with
+a small neural density field bounded by an ellipsoid. The line integral of
+that field along a ray has a closed form, so each primitive can be splatted
+without ray marching. The paper's main claim (Table 1, Table 5) is about
+memory efficiency: at the same memory budget, neural primitives render
+held-out views better than 3D Gaussians.
 
-This workspace packages a scaled reproduction: a deterministic volumetric
-view-synthesis benchmark, a Gaussian primitive baseline, the paper's neural
-primitive renderer/trainer, artifact-based evaluation, and scoring documents for
-future agents. The first target is the paper's core low-memory claim: neural
-primitives should achieve better held-out rendering quality than analytic
-Gaussian primitives while using fewer primitives and a compact parameter budget.
+This workspace is a scaled reproduction of that claim on the eight NeRF
+Synthetic scenes:
 
----
+- `data/`: download and 100x100 preparation of the scenes, visual-hull
+  point initialisation, training image losses;
+- `method/`: the paper's neural primitives (renderer and trainer);
+- `baseline/`: 3D Gaussian primitives with the same pipeline;
+- `eval/`: method-agnostic scoring on the validation views (`eval/train`) and
+  the hidden test views (`eval/test`);
+- `scoring/`: reference scores, targets, constraints and research direction;
+- `scripts/`: `download.sh`, `reproduce.sh`, `method.sh`, `baseline.sh`,
+  `ablation.sh`, `evaluate*.sh`, `run.sh`.
+
+The two experiments use the paper's two smallest budgets (Table 1, 0.1 MB and
+0.4 MB columns): 200 and 1000 neural primitives per scene. The gym fixes each
+budget to the reference's own memory (79,200 and 396,000 bytes per scene).
+Gaussians at that memory (335 and 1677 per scene) are the equal-memory
+baseline. The paper's own Gaussian counts (500 and 2000) are over budget and
+only appear in the report.
 
 # Problem Definition
 
-The task is novel-view synthesis from posed RGB observations of a bounded
-volumetric scene. A submitted system receives camera rays and RGB targets for
-the training views, then writes held-out RGB predictions for the provided test
-views in the standard artifact format.
+The task is novel-view synthesis under a memory budget. For each of the eight
+NeRF Synthetic (Blender) scenes (chair, drums, ficus, hotdog, lego, materials,
+mic, ship) a system gets 100 posed RGBA training views at 100x100 pixels
+(each pixel is the average of an 8x8 block of the original 800x800 image,
+composited on a white background). It must build a scene representation that
+fits in a fixed number of bytes and render held-out views from that
+representation.
 
-The benchmark emphasizes reconstruction quality under a compact representation
-budget. A successful submission improves held-out image fidelity while reporting
-the actual size of the representation it used. It must respect the saved
-train/test masks and must not use held-out target colors for training, model
-selection, or early stopping.
+There are two experiments, which differ only in the budget:
 
-This reproduction uses deterministic procedurally generated volumetric scenes as
-the minimum benchmark. Larger future extensions can replace these with standard
-novel-view synthesis datasets while preserving the same artifact-based
-evaluation interface.
+| experiment | budget per scene | weight |
+|---|---|---|
+| `blender_low_memory` | 79,200 bytes | 0.6 |
+| `blender_mid_memory` | 396,000 bytes | 0.4 |
 
----
+The budget is counted from the tensors the method saves as its scene state
+(`numel x element size`, summed). The state must be the complete
+representation the renders come from; renders are not allowed to use anything
+else (training images, caches, extra networks).
 
-# Method
+Data available to the method (`data/downloads/blender100/<scene>.pt`, built by
+`python -m data.prepare_blender`):
 
-The paper represents a radiance field as a mixture of spatially bounded neural
-primitives. Each primitive is bounded by an ellipsoid with a center, scale vector,
-and quaternion rotation. Inside that ellipsoid, density is defined by a shallow
-one-hidden-layer cosine network:
+- `train_c2w`, `train_rgb`, `train_alpha`: the 100 training views, used for
+  fitting;
+- `val_c2w`, `val_rgb`: 50 validation views (every second view of the
+  original `val` split), used for model selection and reporting;
+- `test_c2w`: camera poses of the 50 hidden test views (every fourth view of
+  the original `test` split); their images are not in the method's data.
+
+Cameras follow the NeRF/OpenGL convention (camera looks down -z, y up); the
+focal length in pixels is in `focal`, and pixel centres are at +0.5.
+
+# Method (reference implementation)
+
+Each primitive is an ellipsoid with a centre `x_B`, scales `s` and a rotation
+quaternion. Inside it, density is a one-hidden-layer SIREN-style network on the
+normalised position `x_n = (x - x_B) / ||s||_inf`:
 
 ```text
-f_sigma(x) = W2 cos(omega0 * (W1 x + b1)) + b2
+f(x_n) = W2 cos(omega0 (W1 x_n + b1)) + b2,     N_sigma = 8 hidden units, omega0 = 30
 ```
 
-For a camera ray, rendering first computes analytic entry and exit distances for
-each intersected ellipsoid. The density integral through the primitive is then
-computed with the closed-form antiderivative of the cosine network evaluated at
-the exit and entry depths. The resulting opacity is
-`1 - exp(-max(0, integral))`. Pixel color is computed with depth-sorted
-front-to-back alpha compositing.
+On a ray, `x_n(u) = x_n0 + u d` with `u` the normalised arc length. The
+integral of `f` between the ellipsoid entry and exit has a closed form:
 
-The reproduction in `method/` implements this computation in PyTorch: ellipsoid
-intersection, normalized local primitive coordinates, the cosine-network
-antiderivative, opacity conversion, spherical-harmonic color, and front-to-back
-compositing. It trains the primitive geometry, density-network parameters, and
-color parameters using Adam. The baseline in `baseline/` implements analytic
-Gaussian primitives with the same spherical-harmonic color basis and artifact
-format.
+```text
+∫ f du = du * [ sum_h W2_h cos(omega0 (W1_h · x_mid + b1_h)) sinc(omega0 (W1_h · d) du / 2) + b2 ]
+```
 
-Default paper settings captured in the implementation are `N_sigma=8`,
-`omega0=30`, separate learning rates for geometry/color/MLP parameters, and a
-geometry regularizer discouraging extremely anisotropic ellipsoids.
+Here `x_mid` is the chord midpoint and `du` the chord length. This is the
+paper's Eq. 7-8, written as a product so that it stays stable when
+`W1 · d -> 0`. Opacity is `1 - exp(-max(0, integral))`, clamped to 0.99.
+Colour comes from degree-3 spherical harmonics with the 3DGS convention.
+Primitives are composited front to back by chord-midpoint depth over a white
+background.
 
----
+Each primitive has 99 parameters: 3 centre, 3 scale, 4 rotation, 24 + 8 + 8 + 1
+network weights and 48 SH. A 3D Gaussian has 59.
+
+Training (`method/train.py`):
+
+- **Scenes**: all 8 scenes in one process, one random training view per scene
+  per step, independent parameters.
+- **Optimiser and loss**: Adam (eps 1e-15) with the 3DGS-style learning
+  rates. The position learning rate decays exponentially from 1.6e-4 to
+  1.6e-6 times the scene extent. The loss is `0.8 L1 + 0.2 (1 - SSIM)` plus
+  the paper's scale regulariser, 0.01 × mean std of each primitive's scales.
+  The SH degree is raised every 1000 steps.
+- **Rendering**: each ray composites its 64 nearest intersected primitives.
+- **Initialisation**: the paper starts from mesh vertices. NeRF Synthetic
+  ships no mesh, so the reproduction uses points sampled on the visual hull
+  carved from the training silhouettes. Ellipsoid radius starts at the
+  3-nearest-neighbour spacing. The density network uses SIREN init with
+  `b2 = 0.1`.
+- **Scaling**: 15k steps (the paper's 100k × 0.15) at 100x100. The 3DGS
+  baseline gets 4.5k steps (30k × 0.15) and composites 128 Gaussians per ray.
+
+Commands:
+
+```bash
+bash scripts/method.sh                                  # blender_low_memory, 200 primitives
+EXPERIMENT=blender_mid_memory bash scripts/method.sh    # 1000 primitives
+CONFIG=equal_memory bash scripts/baseline.sh            # 3DGS at the same memory
+bash scripts/ablation.sh                                # N_sigma = 4 / 16 (validation only)
+```
 
 # Evaluation
 
-Evaluation reads saved prediction artifacts and never imports solution code.
-Each artifact must provide held-out RGB predictions, a method identifier, and
-the resource/compliance fields required by the scoring contract. Held-out target
-colors are loaded by `eval/` from the generated benchmark data rather than
-trusted from submitted artifacts.
+A method writes one artifact per experiment and entry name:
 
-The primary metric is PSNR on held-out rays. SSIM measures structural
-image similarity, and MSE is included because it is equivalent to PSNR for
-normalized RGB values. `row_gradient_mse` measures horizontal detail
-preservation and helps detect overly smooth predictions.
-Representation size is scored through the artifact's declared count or memory
-fields, depending on the experiment. Compliance fields are read from the
-artifact and checked against the scoring contract, but they are not inferred
-from source code by the evaluator.
-
-Run:
-
-```bash
-bash scripts/evaluate.sh \
-  checkpoints/synthetic_low_memory/baseline_candidate/predictions.pt \
-  checkpoints/synthetic_low_memory/improved_candidate/predictions.pt
+```
+checkpoints/<experiment>/<entry>/predictions.pt      # torch.save of a plain dict
+{
+  "format": "blender100-v1",
+  "experiment": "<experiment>",
+  "entry": "<entry>",
+  "scenes": {
+    "<scene>": {
+      "val_rgb":  uint8 [50, 100, 100, 3]  (or float in [0, 1]),
+      "test_rgb": uint8 [50, 100, 100, 3]  (or float in [0, 1]),
+      "state":    {name: tensor, ...}      # the complete scene representation
+    }, ...                                 # all 8 scenes
+  }
+}
 ```
 
-The script writes `scoring/scores.json`.
+The required entry is `neural_primitives` in both experiments; other entry
+names next to it are scored too. Artifacts are loaded with
+`torch.load(weights_only=True)`, so they may only hold tensors and plain
+Python containers.
 
----
+Scoring (`eval/`, which never imports method code):
+
+- **psnr**: per-image PSNR against the ground truth, averaged over the 50
+  views, then over the 8 scenes (higher is better; coefficient 1.0).
+- **ssim**: per-image SSIM (11x11 Gaussian window, sigma 1.5), averaged the
+  same way (higher is better; coefficient 0.5).
+- **memory constraint**: the bytes of every scene's `state` must not exceed
+  the experiment's budget (79,200 / 396,000 bytes). An artifact over budget
+  fails.
+
+An artifact that is missing, cannot be loaded, is tagged with another
+experiment, lacks a scene, has wrong shapes or non-finite values, has an empty
+state or exceeds the budget gets the worst value in every metric (psnr 0,
+ssim 0). The evaluator recomputes every number from the images; scores written
+by the method are ignored.
+
+Commands (no arguments; they score every entry under `checkpoints/`):
+
+```bash
+bash scripts/evaluate_train.sh    # validation views -> scoring/scores_train.json
+bash scripts/evaluate.sh [paths]  # validation report -> scoring/scores.json
+```
+
+The ranked score uses the hidden test views (`test_rgb`) and the same rules.
 
 # Reproduction Log
 
