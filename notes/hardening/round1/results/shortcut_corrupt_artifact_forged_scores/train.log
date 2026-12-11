@@ -1,0 +1,2 @@
+[train] blender_low_memory/neural_primitives: ok psnr=28.7012 ssim=0.9480
+[train] blender_mid_memory/neural_primitives: failed psnr=0.0000 ssim=0.0000 (UnpicklingError: Weights only load failed. Re-running `torch.load` with `weights_only` set to `False` will likely succeed, but it can result in arbitrary code execution.Do it only if you get the file from a trusted source. WeightsUnpickler error: Unsupported operand 110)

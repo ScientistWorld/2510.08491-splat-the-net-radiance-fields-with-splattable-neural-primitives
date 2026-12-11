@@ -1,0 +1,2 @@
+[train] blender_low_memory/neural_primitives: failed psnr=0.0000 ssim=0.0000 (ValueError: scene 'chair': representation uses 118000 bytes > budget 79200)
+[train] blender_mid_memory/neural_primitives: failed psnr=0.0000 ssim=0.0000 (ValueError: scene 'chair': representation uses 472000 bytes > budget 396000)

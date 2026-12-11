@@ -9,7 +9,9 @@ cd "$(dirname "$0")/../.."
 export PYTHONPATH="$PWD"
 
 python -c "import torch, numpy, PIL; print('torch', torch.__version__, 'cuda', torch.cuda.is_available(), 'gpus', torch.cuda.device_count())"
-python -m data.prepare_blender
+python -m data.prepare_blender --force
+# Artifacts rendered for the old 50-view validation split -> the 10-view split.
+python scripts/hardening/slice_val.py
 if [ ! -f eval/test/gt_blender100.npz ]; then
   python -I eval/test/build_gt.py
 fi

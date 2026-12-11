@@ -11,13 +11,13 @@
 # Hub (public, no token needed):
 #   https://huggingface.co/datasets/rishitdagli/nerf-gs-datasets
 #
-# Estimated total download size: ~0.65 GB (8 scenes x 200 PNGs at 800x800 RGBA)
+# Estimated total download size: ~0.55 GB (8 scenes x 160 PNGs at 800x800 RGBA)
 # Estimated disk usage after preprocessing: ~0.75 GB
 #
 # Layout written:
 #   data/downloads/nerf_synthetic/<scene>/transforms_{train,val,test}.json
 #   data/downloads/nerf_synthetic/<scene>/train/r_<i>.png   (all 100 training views)
-#   data/downloads/nerf_synthetic/<scene>/val/r_<i>.png     (validation views i = 0,2,...,98)
+#   data/downloads/nerf_synthetic/<scene>/val/r_<i>.png     (validation views i = 0,10,...,90)
 #   eval/test/downloads/nerf_synthetic/<scene>/test/r_<i>.png (test views i = 0,4,...,196)
 #
 # The test-view images are the hidden test's answers. They are fetched only
@@ -46,7 +46,7 @@ for scene in $SCENES; do
   for i in $(seq 0 99); do
     echo "$scene/train/r_${i}.png $TRAIN_ROOT/$scene/train/r_${i}.png" >> "$list_file"
   done
-  for i in $(seq 0 2 98); do
+  for i in $(seq 0 10 90); do
     echo "$scene/val/r_${i}.png $TRAIN_ROOT/$scene/val/r_${i}.png" >> "$list_file"
   done
   for i in $(seq 0 4 196); do

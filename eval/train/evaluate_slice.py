@@ -1,6 +1,6 @@
 """Train-side evaluator: Blender validation views under a fixed memory budget.
 
-Mirrors the hidden test's interface and rules on the 50 validation views per
+Mirrors the hidden test's interface and rules on the 10 validation views per
 scene (whose images are public in ``data/downloads/blender100/<scene>.pt``), so
 a method can be developed against it. Self-contained: run as
 ``python -I eval/train/evaluate_slice.py``.
@@ -8,7 +8,7 @@ a method can be developed against it. Self-contained: run as
 For every registered experiment it scores the required entry
 (``checkpoints/<experiment>/neural_primitives/predictions.pt``) and every other
 entry at ``checkpoints/<experiment>/<entry>/predictions.pt`` from
-``scenes[<scene>]["val_rgb"]`` [50, 100, 100, 3] and the bytes of
+``scenes[<scene>]["val_rgb"]`` [10, 100, 100, 3] and the bytes of
 ``scenes[<scene>]["state"]``. A missing/unreadable artifact, missing scene,
 wrong shape, non-finite value, empty state or a state over the memory budget
 fails the entry: every metric gets its worst value.
@@ -30,7 +30,7 @@ SLICE = "train"
 PRED_KEY = "val_rgb"
 GT_KEY = "val_rgb"
 SCENES = ("chair", "drums", "ficus", "hotdog", "lego", "materials", "mic", "ship")
-N_VIEWS = 50
+N_VIEWS = 10
 IMAGE_SIZE = 100
 EXPERIMENTS = {
     "blender_low_memory": {"budget_bytes": 79_200, "required": ("neural_primitives",)},

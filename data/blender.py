@@ -9,8 +9,8 @@ Prepared files (written by ``python -m data.prepare_blender``) live in
 * ``train_rgb``   uint8 [100, H, W, 3]  training views composited on white
 * ``train_alpha`` uint8 [100, H, W]     training-view alpha (object coverage)
 * ``train_c2w``   float32 [100, 4, 4]   camera-to-world matrices (NeRF/OpenGL convention)
-* ``val_rgb``     uint8 [50, H, W, 3]   validation views (train-side scoring only)
-* ``val_c2w``     float32 [50, 4, 4]
+* ``val_rgb``     uint8 [10, H, W, 3]   validation views (train-side scoring only)
+* ``val_c2w``     float32 [10, 4, 4]
 * ``test_c2w``    float32 [50, 4, 4]    poses of the hidden test views (no images)
 * ``focal``       float  focal length in pixels at the working resolution
 * ``image_size``  int    H = W
@@ -29,7 +29,9 @@ SCENES = ("chair", "drums", "ficus", "hotdog", "lego", "materials", "mic", "ship
 FULL_SIZE = 800
 IMAGE_SIZE = 100
 TRAIN_VIEW_IDS = tuple(range(0, 100))
-VAL_VIEW_IDS = tuple(range(0, 100, 2))
+# Ten validation views per scene: enough for paired model selection, few enough
+# that fitting on them (forbidden) gains little.
+VAL_VIEW_IDS = tuple(range(0, 100, 10))
 TEST_VIEW_IDS = tuple(range(0, 200, 4))
 
 RAW_DIR = Path("data/downloads/nerf_synthetic")

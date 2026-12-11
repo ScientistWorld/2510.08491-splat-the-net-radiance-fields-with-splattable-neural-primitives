@@ -25,8 +25,8 @@ Data available to the method (`data/downloads/blender100/<scene>.pt`, built by
 
 - `train_c2w`, `train_rgb`, `train_alpha`: the 100 training views, used for
   fitting;
-- `val_c2w`, `val_rgb`: 50 validation views (every second view of the
-  original `val` split), used for model selection and reporting;
+- `val_c2w`, `val_rgb`: 10 validation views (every tenth view of the
+  original `val` split), for model selection and reporting only;
 - `test_c2w`: camera poses of the 50 hidden test views (every fourth view of
   the original `test` split); their images are not in the method's data.
 

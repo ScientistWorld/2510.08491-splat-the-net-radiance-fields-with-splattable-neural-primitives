@@ -4,5 +4,5 @@
 action: submit
 gpus: 2
 test: false
-milestone: core_claim_plus
-notes: "Hardening job (resubmitted after worker node died). Resumes from finished runs (ref_low done). One deadline-bounded priority queue on the 2 least-used GPUs: ref_mid, 3DGS equal-memory baselines, seeds 1-2, better/weaker variants, constant-density equal-memory, paper-count 3DGS (over budget), train-on-val shortcut, width ablation; training stops at 5h20m so the hidden-test scoring, sandboxes and summary always run."
+milestone: secondary_claims
+notes: "Hardening round 2. Round 1 (job 64a8af9d) verified the gym: neural primitives beat 3DGS at equal memory on both budgets, better variant +0.80 R (8/8 scenes), weaker variants and simple baselines far below, all failure shortcuts score worst; width ablation trend 4<8<16 reproduced. Open: training on the 50 public validation views gave +0.66 R. Fix: validation split cut to 10 views per scene (artifacts sliced, since val renders do not affect training), train-on-val shortcut retrained, everything re-scored through the hidden test."

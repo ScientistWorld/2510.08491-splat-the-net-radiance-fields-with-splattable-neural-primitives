@@ -10,7 +10,7 @@ checkpoints/<experiment>/<entry>/predictions.pt      # torch.save of a plain dic
   "entry": "<entry>",
   "scenes": {
     "<scene>": {
-      "val_rgb":  uint8 [50, 100, 100, 3]  (or float in [0, 1]),
+      "val_rgb":  uint8 [10, 100, 100, 3]  (or float in [0, 1]),
       "test_rgb": uint8 [50, 100, 100, 3]  (or float in [0, 1]),
       "state":    {name: tensor, ...}      # the complete scene representation
     }, ...                                 # all 8 scenes
@@ -25,8 +25,9 @@ Python containers.
 
 Scoring (`eval/`, which never imports method code):
 
-- **psnr**: per-image PSNR against the ground truth, averaged over the 50
-  views, then over the 8 scenes (higher is better; coefficient 1.0).
+- **psnr**: per-image PSNR against the ground truth, averaged over the views
+  (50 hidden test views, 10 validation views), then over the 8 scenes
+  (higher is better; coefficient 1.0).
 - **ssim**: per-image SSIM (11x11 Gaussian window, sigma 1.5), averaged the
   same way (higher is better; coefficient 0.5).
 - **memory constraint**: the bytes of every scene's `state` must not exceed

@@ -1,0 +1,2 @@
+[test] blender_low_memory/neural_primitives: failed psnr=0.0000 ssim=0.0000 (ValueError: 'test_rgb' has shape (50, 50, 50, 3), expected (50, 100, 100, 3))
+[test] blender_mid_memory/neural_primitives: ok psnr=30.6474 ssim=0.9668
