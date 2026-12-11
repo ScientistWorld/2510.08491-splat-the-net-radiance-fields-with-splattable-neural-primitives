@@ -1,3 +1,3 @@
-[train] blender_low_memory/neural_primitives: ok psnr=14.0537 ssim=0.6195
-[train] blender_low_memory/gauss40: ok psnr=13.4414 ssim=0.6370
-[train] blender_mid_memory/neural_primitives: ok psnr=16.2433 ssim=0.7257
+[train] blender_low_memory/neural_primitives: ok psnr=14.1404 ssim=0.6199
+[train] blender_low_memory/gauss40: ok psnr=13.5012 ssim=0.6384
+[train] blender_mid_memory/neural_primitives: ok psnr=16.3388 ssim=0.7279
