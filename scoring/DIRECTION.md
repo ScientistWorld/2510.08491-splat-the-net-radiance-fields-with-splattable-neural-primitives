@@ -1,25 +1,31 @@
 # Research Direction
 
 ## Research Problem
-This benchmark studies compact primitive-based radiance fields for novel-view
-synthesis. The scientific question is whether more expressive volumetric
-primitives can improve the quality/compactness trade-off while retaining
-splatting-style rendering.
+Primitive-based radiance fields (3D Gaussian Splatting and its relatives)
+render fast because each primitive can be splatted. The cost is that a simple
+kernel needs many primitives to represent detail, which costs memory. The
+question is how much image quality a primitive-based, splattable
+representation can deliver for a fixed number of bytes per scene.
 
 ## Core Contribution
-The paper's contribution is a primitive representation whose density is richer
-than a hand-crafted analytic kernel while still supporting direct line
-integration for splatting. Improvements should stay focused on compact
-volumetric primitives and their optimization/rendering.
+The paper makes each primitive more expressive while keeping it splattable:
+its density is a small neural field whose integral along a ray is available in
+closed form, so no ray marching is needed. Its claim is better held-out
+quality than 3D Gaussians at the same memory, most clearly at small budgets.
 
 ## Approach Scope
-In-scope work may change primitive parameterization, density basis functions,
-initialization, regularization, population control, optimizer settings, or color
-parameterization, provided the method remains a primitive-based radiance-field
-approach intended for direct ray/primitive integration and compositing.
+In scope: any change to a splattable primitive representation and its
+training that respects the per-scene memory budget. Examples:
+- the primitive's density or colour parameterisation, and the split of bytes
+  between primitive count and per-primitive parameters;
+- initialisation, densification and pruning;
+- optimiser, schedule, number of steps and losses;
+- compositing and culling details;
+- quantised or lower-precision storage, provided rendering uses the stored values.
 
 ## Out of Bounds
-Replacing the task with a monolithic NeRF, grid renderer, mesh renderer, or
-image-space neural network sidesteps the paper's claim. Ray-marching a dense
-global neural field to produce predictions is also out of scope for improvements
-to this benchmark, because it abandons the compact splattable-primitive thesis.
+- Replacing the primitives with a global ray-marched neural field, a voxel
+  grid, a mesh or an image-space network. These change the problem the paper
+  studies even if they fit the byte budget.
+- Using validation or test images for fitting, or rendering from anything that
+  is not counted in the saved state (see `scoring/CONSTRAINTS.md`).

@@ -39,7 +39,10 @@ def main() -> None:
         budget = 1 << 62 if args.no_budget else EXPERIMENTS[experiment]["budget_bytes"]
         try:
             metrics, per_scene = evaluate(path, experiment, budget, targets)
-            meta = {"status": "ok", "per_scene": per_scene, "path": str(path)}
+            max_bytes = max(v["memory_bytes"] for v in per_scene.values())
+            meta = {"status": "ok", "per_scene": per_scene, "path": str(path),
+                    "max_memory_bytes": max_bytes, "budget_bytes": EXPERIMENTS[experiment]["budget_bytes"],
+                    "within_budget": max_bytes <= EXPERIMENTS[experiment]["budget_bytes"]}
         except Exception as exc:
             metrics, meta = dict(WORST), {"status": "failed", "reason": f"{type(exc).__name__}: {exc}", "path": str(path)}
         results["experiments"].setdefault(experiment, {"results": {}})["results"][entry] = metrics

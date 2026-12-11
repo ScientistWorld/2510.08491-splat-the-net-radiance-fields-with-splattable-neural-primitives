@@ -1,43 +1,33 @@
 # Evaluation Targets
 
-## Primary: synthetic_low_memory
-Tests held-out novel-view reconstruction quality under a compact representation
-budget.
-- **Metric**: `psnr` (higher is better)
-- **Supporting metrics**: `ssim` (higher is better), `mse` and
-  `row_gradient_mse` (lower is better)
-- **Run**: `bash scripts/evaluate.sh <prediction artifacts>`
+Every target below is scored for every entry in `scoring/scores_train.json`
+(validation views, `bash scripts/evaluate_train.sh`), `scoring/scores.json`
+(validation report, `bash scripts/evaluate.sh`) and, for ranking, on the
+hidden test views.
 
-## Constraint: synthetic_low_memory
-Tests whether quality is obtained compactly rather than by increasing the
-representation size.
-- **Metrics**: `primitive_count` and `param_count` (lower is better)
-- **Run**: `bash scripts/evaluate.sh <prediction artifacts>`
+## Primary: blender_low_memory (weight 0.6)
+Novel-view quality on the 8 NeRF Synthetic scenes when each scene's
+representation is limited to 79,200 bytes (the paper's 0.1 MB setting).
+- **Metric**: `psnr` (higher is better, coefficient 1.0)
+- **Supporting metric**: `ssim` (higher is better, coefficient 0.5)
+- **Paper**: neural primitives 24.7 dB / 0.879 vs 3DGS 23.1 dB / 0.843
+  (Table 1, 800x800); the gym's scaled values are in `scoring/reference.json`.
 
-## Constraint: synthetic_low_memory
-Tests whether the evaluated method preserves the declared direct-integration
-constraint for methods that claim it.
-- **Metric**: `closed_form_integral` (higher is better)
-- **Run**: `bash scripts/evaluate.sh <prediction artifacts>`
+## Constraint: blender_low_memory
+The paper's claim is "better quality *at the same memory*".
+- **Metric**: bytes of each scene's saved `state` must be <= 79,200. An artifact
+  over the budget scores psnr 0 / ssim 0. The report `scoring/scores.json`
+  records `max_memory_bytes`, `budget_bytes` and `within_budget` per entry.
+- **Baseline at the constraint**: `gaussian_primitives_equal_memory`
+  (335 Gaussians, 79,060 bytes).
 
-## Primary: synthetic_high_frequency
-Tests held-out novel-view reconstruction on a more oscillatory procedural
-volume while keeping the same compact-representation scoring pressure.
-- **Metric**: `psnr` (higher is better)
-- **Supporting metrics**: `ssim` (higher is better), `mse` and
-  `row_gradient_mse` (lower is better)
-- **Run**: `bash scripts/evaluate.sh <prediction artifacts>`
+## Primary: blender_mid_memory (weight 0.4)
+The same task with 396,000 bytes per scene (the paper's 0.4 MB setting).
+- **Metric**: `psnr` (higher is better, coefficient 1.0)
+- **Supporting metric**: `ssim` (higher is better, coefficient 0.5)
+- **Paper**: neural primitives 27.6 dB / 0.916 vs 3DGS 25.6 dB / 0.882.
 
-## Constraint: synthetic_high_frequency
-Tests the same compactness and closed-form integration constraints as the
-low-memory target.
-- **Metrics**: `primitive_count`, `param_count`, and `closed_form_integral`
-- **Run**: `bash scripts/evaluate.sh <prediction artifacts>`
-
-## Secondary: network_width_ablation
-Tests whether increasing representation capacity improves expressivity, balanced
-against memory.
-- **Metric**: `psnr` (higher is better)
-- **Supporting metric**: `row_gradient_mse` (lower is better)
-- **Constraint metrics**: `memory_mb` and `closed_form_integral`
-- **Run**: `bash scripts/ablation.sh`
+## Constraint: blender_mid_memory
+- **Metric**: bytes of each scene's `state` <= 396,000; over budget scores as failed.
+- **Baseline at the constraint**: `gaussian_primitives_equal_memory`
+  (1677 Gaussians, 395,772 bytes).

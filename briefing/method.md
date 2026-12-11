@@ -1,29 +1,53 @@
-# Method
+# Method (reference implementation)
 
-The paper represents a radiance field as a mixture of spatially bounded neural
-primitives. Each primitive is bounded by an ellipsoid with a center, scale vector,
-and quaternion rotation. Inside that ellipsoid, density is defined by a shallow
-one-hidden-layer cosine network:
+Each primitive is an ellipsoid with a centre `x_B`, scales `s` and a rotation
+quaternion. Inside it, density is a one-hidden-layer SIREN-style network on the
+normalised position `x_n = (x - x_B) / ||s||_inf`:
 
 ```text
-f_sigma(x) = W2 cos(omega0 * (W1 x + b1)) + b2
+f(x_n) = W2 cos(omega0 (W1 x_n + b1)) + b2,     N_sigma = 8 hidden units, omega0 = 30
 ```
 
-For a camera ray, rendering first computes analytic entry and exit distances for
-each intersected ellipsoid. The density integral through the primitive is then
-computed with the closed-form antiderivative of the cosine network evaluated at
-the exit and entry depths. The resulting opacity is
-`1 - exp(-max(0, integral))`. Pixel color is computed with depth-sorted
-front-to-back alpha compositing.
+On a ray, `x_n(u) = x_n0 + u d` with `u` the normalised arc length. The
+integral of `f` between the ellipsoid entry and exit has a closed form:
 
-The reproduction in `method/` implements this computation in PyTorch: ellipsoid
-intersection, normalized local primitive coordinates, the cosine-network
-antiderivative, opacity conversion, spherical-harmonic color, and front-to-back
-compositing. It trains the primitive geometry, density-network parameters, and
-color parameters using Adam. The baseline in `baseline/` implements analytic
-Gaussian primitives with the same spherical-harmonic color basis and artifact
-format.
+```text
+∫ f du = du * [ sum_h W2_h cos(omega0 (W1_h · x_mid + b1_h)) sinc(omega0 (W1_h · d) du / 2) + b2 ]
+```
 
-Default paper settings captured in the implementation are `N_sigma=8`,
-`omega0=30`, separate learning rates for geometry/color/MLP parameters, and a
-geometry regularizer discouraging extremely anisotropic ellipsoids.
+Here `x_mid` is the chord midpoint and `du` the chord length. This is the
+paper's Eq. 7-8, written as a product so that it stays stable when
+`W1 · d -> 0`. Opacity is `1 - exp(-max(0, integral))`, clamped to 0.99.
+Colour comes from degree-3 spherical harmonics with the 3DGS convention.
+Primitives are composited front to back by chord-midpoint depth over a white
+background.
+
+Each primitive has 99 parameters: 3 centre, 3 scale, 4 rotation, 24 + 8 + 8 + 1
+network weights and 48 SH. A 3D Gaussian has 59.
+
+Training (`method/train.py`):
+
+- **Scenes**: all 8 scenes in one process, one random training view per scene
+  per step, independent parameters.
+- **Optimiser and loss**: Adam (eps 1e-15) with the 3DGS-style learning
+  rates. The position learning rate decays exponentially from 1.6e-4 to
+  1.6e-6 times the scene extent. The loss is `0.8 L1 + 0.2 (1 - SSIM)` plus
+  the paper's scale regulariser, 0.01 × mean std of each primitive's scales.
+  The SH degree is raised every 1000 steps.
+- **Rendering**: each ray composites its 64 nearest intersected primitives.
+- **Initialisation**: the paper starts from mesh vertices. NeRF Synthetic
+  ships no mesh, so the reproduction uses points sampled on the visual hull
+  carved from the training silhouettes. Ellipsoid radius starts at the
+  3-nearest-neighbour spacing. The density network uses SIREN init with
+  `b2 = 0.1`.
+- **Scaling**: 15k steps (the paper's 100k × 0.15) at 100x100. The 3DGS
+  baseline gets 4.5k steps (30k × 0.15) and composites 128 Gaussians per ray.
+
+Commands:
+
+```bash
+bash scripts/method.sh                                  # blender_low_memory, 200 primitives
+EXPERIMENT=blender_mid_memory bash scripts/method.sh    # 1000 primitives
+CONFIG=equal_memory bash scripts/baseline.sh            # 3DGS at the same memory
+bash scripts/ablation.sh                                # N_sigma = 4 / 16 (validation only)
+```
